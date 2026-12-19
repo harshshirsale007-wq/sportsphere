@@ -1,0 +1,157 @@
+{% extends layout_template %}
+{% block title %}Secure payment | {{ registration.tournament.name }}{% endblock %}
+{% block content %}
+<section class="inner-page-hero">
+    <div class="container">
+        <a class="inner-page-back-link" href="{% url 'my_registrations' %}"><i class="fa-solid fa-arrow-left"></i> Back to my registrations</a>
+        <div class="inner-page-hero-content">
+            <div>
+                <span class="inner-page-kicker">Organizer approved · Secure checkout</span>
+                <h1>Pay the entry fee</h1>
+                <p>{{ registration.tournament.name }} · {{ registration.team.name }}</p>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="section-padding payment-page captain-workspace">
+    <div class="container">
+        {% if messages %}{% for message in messages %}<div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}" role="status" data-site-flash>{{ message }}</div>{% endfor %}{% endif %}
+        <div class="payment-card">
+            {% if payment_mode == "demo" %}
+                <span class="payment-demo-label"><i class="fa-solid fa-flask" aria-hidden="true"></i> DEMO PAYMENT — NO REAL MONEY</span>
+            {% else %}
+                <span class="payment-lock"><i class="fa-solid fa-lock" aria-hidden="true"></i> Secure payment powered by Razorpay</span>
+            {% endif %}
+            <h2>Registration fee</h2>
+            <p class="payment-amount">₹{{ payment.amount }} <span>{{ payment.currency }}</span></p>
+            {% if payment_mode == "demo" %}
+                <p>This organizer-approved registration is in <strong>demo mode</strong>. Scan the QR code with your phone camera to open the Sportsphere demo payment page. Enter the amount and tap the demo button there.</p>
+                <div class="demo-payment-qr">
+                    <img src="{{ checkout_data.qr_code }}" alt="QR code to open the Sportsphere demo payment page on your phone">
+                    <span>Scan with your phone camera</span>
+                </div>
+                <p class="demo-payment-warning">This is only a simulation. It will not open Google Pay, contact a bank, or transfer money. When you tap “Simulate demo payment” on your phone, this page will update automatically.</p>
+                <p class="payment-footnote">For phone scanning, your phone must be able to reach this website. If the QR opens “localhost” or does not load on your phone, set <code>DEMO_PAYMENT_PUBLIC_BASE_URL</code> to your computer’s network URL, allow that host in <code>ALLOWED_HOSTS</code>, and run Django on <code>0.0.0.0:8000</code>.</p>
+                <p class="demo-payment-mobile-link">Phone link: <a href="{{ checkout_data.phone_payment_url }}">{{ checkout_data.phone_payment_url }}</a></p>
+                <p class="payment-error" id="payment-error" role="status">Waiting for demo payment confirmation from your phone…</p>
+            {% else %}
+                {% if payment_method == "card" %}
+                    <p>Continue to Razorpay’s secure card checkout. Enter and validate your card details there; Sportsphere never receives or stores your card number, expiry date, or security code.</p>
+                {% else %}
+                    <p>Continue to Razorpay’s secure online checkout and choose an available payment method, such as UPI, net banking, wallet, or card. Sportsphere never receives or stores your payment credentials.</p>
+                {% endif %}
+                <button class="theme-btn" id="start-payment" type="button">{% if payment_method == "card" %}Continue to card checkout{% else %}Continue to online checkout{% endif %}</button>
+                <p class="payment-error" id="payment-error" role="alert" hidden></p>
+                <form id="payment-verification" method="post" action="{{ checkout_data.callback_url }}" hidden>
+                    {% csrf_token %}
+                    <input type="hidden" name="razorpay_order_id">
+                    <input type="hidden" name="razorpay_payment_id">
+                    <input type="hidden" name="razorpay_signature">
+                </form>
+                <p class="payment-footnote">Your payment is confirmed only after Razorpay verifies it. Sportsphere does not store card or UPI credentials.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{{ checkout_data|json_script:"checkout-data" }}
+{% if payment_mode == "razorpay" %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    document.getElementById("start-payment").addEventListener("click", function () {
+        const button = this;
+        const errorMessage = document.getElementById("payment-error");
+        if (typeof Razorpay === "undefined") {
+            errorMessage.textContent = "Secure checkout could not load. Check your connection and try again.";
+            errorMessage.hidden = false;
+            return;
+        }
+        const data = JSON.parse(document.getElementById("checkout-data").textContent);
+        button.disabled = true;
+        const options = {
+            key: data.key,
+            amount: data.amount,
+            currency: data.currency,
+            name: data.name,
+            description: data.description,
+            order_id: data.order_id,
+            prefill: data.prefill,
+            theme: { color: "#ff4c00" },
+            handler: function (response) {
+                const form = document.getElementById("payment-verification");
+                form.elements.razorpay_order_id.value = response.razorpay_order_id;
+                form.elements.razorpay_payment_id.value = response.razorpay_payment_id;
+                form.elements.razorpay_signature.value = response.razorpay_signature;
+                form.submit();
+            },
+            modal: {
+                ondismiss: function () {
+                    errorMessage.textContent =
+                        "Checkout was closed. Your registration is still unpaid; you can safely try again.";
+                    errorMessage.hidden = false;
+                    button.disabled = false;
+                }
+            }
+        };
+        {% if payment_method == "card" %}
+        options.method = {
+            card: true,
+            netbanking: false,
+            wallet: false,
+            upi: false,
+            paylater: false,
+            emi: false
+        };
+        {% endif %}
+        const checkout = new Razorpay(options);
+        checkout.on("payment.failed", function () {
+            errorMessage.textContent =
+                "Payment was not completed. Your registration is still unpaid; please try again.";
+            errorMessage.hidden = false;
+            button.disabled = false;
+        });
+        checkout.open();
+    });
+</script>
+{% else %}
+<script>
+    const checkoutData = JSON.parse(document.getElementById("checkout-data").textContent);
+    const paymentStatus = document.getElementById("payment-error");
+    const myRegistrationsUrl = "{% url 'my_registrations' %}";
+
+    async function checkDemoPaymentStatus() {
+        try {
+            const response = await fetch(checkoutData.status_url, {
+                headers: { "Accept": "application/json" },
+                cache: "no-store"
+            });
+            if (!response.ok) {
+                throw new Error("Could not check the demo payment status.");
+            }
+            const status = await response.json();
+            if (status.payment_status === "paid" && status.registration_status === "paid") {
+                paymentStatus.textContent = "Demo payment complete. No money was transferred. Updating your registration…";
+                window.setTimeout(function () {
+                    window.location.assign(myRegistrationsUrl);
+                }, 1800);
+                return;
+            }
+            if (status.payment_status === "refunded") {
+                paymentStatus.textContent = "This demo payment could not be accepted. Return to My Registrations and contact the organizer.";
+                return;
+            }
+            window.setTimeout(checkDemoPaymentStatus, 1800);
+        } catch (error) {
+            paymentStatus.textContent = error.message + " Keep this page open and refresh to retry.";
+            window.setTimeout(checkDemoPaymentStatus, 4000);
+        }
+    }
+
+    window.setTimeout(checkDemoPaymentStatus, 1000);
+</script>
+{% endif %}
+{% endblock %}
+{% block extra_css %}
+<style>
+.payment-page{background:#f7f8fa;min-height:60vh}.payment-card{max-width:620px;margin:0 auto;background:#fff;border-radius:16px;padding:32px;box-shadow:0 5px 25px rgba(0,0,0,.06)}.payment-lock,.payment-demo-label{display:inline-flex;gap:8px;align-items:center;color:#157347;font-size:13px;font-weight:700}.payment-demo-label{padding:9px 12px;border-radius:6px;background:#fff3cd;color:#8a4b08}.payment-card h2{margin:22px 0 4px}.payment-amount{font-size:36px;font-weight:800;margin:0 0 16px}.payment-amount span{font-size:14px;color:#667085}.payment-error{margin-top:16px;color:#344054}.payment-footnote{margin:22px 0 0;color:#667085;font-size:13px}.demo-payment-qr{display:flex;flex-direction:column;align-items:center;gap:10px;margin:22px auto;padding:18px;width:max-content;border:1px solid #e5e7eb;border-radius:12px}.demo-payment-qr img{width:240px;height:240px;image-rendering:pixelated}.demo-payment-qr span{font-weight:700}.demo-payment-warning{padding:12px;border-radius:8px;background:#fff3cd;color:#7a3e00}.demo-payment-mobile-link{overflow-wrap:anywhere;font-size:12px}
+</style>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends layout_template %}
+{% load static %}
+{% block title %}Register a Team | {{ tournament.name }}{% endblock %}
+{% block content %}
+<section class="inner-page-hero">
+    <div class="container">
+        <a class="inner-page-back-link" href="{% url 'tournament_detail' tournament.id %}"><i class="fa-solid fa-arrow-left"></i> Back to {{ tournament.name }}</a>
+        <div class="inner-page-hero-content">
+            <div>
+                <span class="inner-page-kicker">{{ tournament.sports_display }} tournament</span>
+                <h1>Register a team</h1>
+                <p>{{ tournament.name }} · Registration deadline {{ tournament.registration_deadline|date:"M d, Y" }}</p>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="section-padding competition-page captain-workspace">
+    <div class="container">
+        {% if messages %}{% for message in messages %}<div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}" role="status" data-site-flash>{{ message }}</div>{% endfor %}{% endif %}
+        <div class="competition-card mb-4">
+            <h2>Register for {{ tournament.name }}</h2>
+            {% if tournament.registration_fee > 0 %}
+                <div class="alert alert-info" role="status"><strong>Entry fee: ₹{{ tournament.registration_fee }} INR</strong> <span>· Pay only after organizer approval.</span></div>
+            {% else %}
+                <p class="registration-free-label">Free entry</p>
+            {% endif %}
+            {% if direct_form.fields.sport.choices %}
+            <form method="post" class="mb-4" data-confirm="Send this singles or doubles entry to the organizer for review?">
+                {% csrf_token %}
+                <fieldset class="mb-4">
+                    <legend class="h5">Direct singles or doubles entry</legend>
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label for="{{ direct_form.sport.id_for_label }}">Sport</label>
+                            {{ direct_form.sport }}
+                            {{ direct_form.sport.errors }}
+                        </div>
+                        <div class="col-md-4">
+                            <label for="{{ direct_form.entry_type.id_for_label }}">Entry type</label>
+                            {{ direct_form.entry_type }}
+                            {{ direct_form.entry_type.errors }}
+                        </div>
+                        <div class="col-md-4" data-doubles-partner>
+                            <label for="{{ direct_form.partner_email.id_for_label }}">Partner email address</label>
+                            {{ direct_form.partner_email }}
+                            {{ direct_form.partner_email.errors }}
+                        </div>
+                        <div class="col-md-4" data-doubles-partner>
+                            <label for="{{ direct_form.partner_username.id_for_label }}">Partner username</label>
+                            {{ direct_form.partner_username }}
+                            {{ direct_form.partner_username.errors }}
+                        </div>
+                    </div>
+                    <p class="text-muted mt-3 mb-0">Singles requires no team or captain. Doubles records both players as one registered entry.</p>
+                </fieldset>
+                <button class="theme-btn" type="submit">Send direct entry request</button>
+            </form>
+            {% endif %}
+            {% if selection_form.team.field.queryset or profile.role == "captain" %}
+            <form method="post" enctype="multipart/form-data" data-confirm="Send this team request to the organizer for review?">
+                {% csrf_token %}
+                <fieldset class="mb-4">
+                    <legend class="h5">Choose a team</legend>
+                    <label for="{{ selection_form.team.id_for_label }}">Team</label>
+                    {{ selection_form.team }}
+                    {{ selection_form.team.errors }}
+                    {% if not selection_form.team.field.queryset %}
+                        <p class="text-muted mt-2">No eligible existing teams are available for this tournament.</p>
+                    {% endif %}
+                </fieldset>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-12"><h3 class="h5">Squad preview</h3></div>
+                    {% for team in captain_teams %}
+                        <div class="col-md-6">
+                            <article class="border rounded p-3 h-100">
+                                <strong>{{ team.name }}</strong> · {{ team.get_sport_display }}
+                                <span class="small fw-bold">Squad</span>
+                                <ul class="mb-0">
+                                    <li>{{ team.captain.full_name }} — Captain</li>
+                                    {% for membership in team.memberships.all %}
+                                        {% if membership.status == "approved" and membership.player_id != team.captain_id %}
+                                            <li>{{ membership.player.full_name }}</li>
+                                        {% endif %}
+                                    {% endfor %}
+                                </ul>
+                            </article>
+                        </div>
+                    {% empty %}
+                        <div class="col-12"><p class="text-muted">No eligible teams are available.</p></div>
+                    {% endfor %}
+                </div>
+                <button class="theme-btn mt-3" type="submit"{% if not selection_form.team.field.queryset %} disabled{% endif %}>Send request to organizer</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block extra_css %}
+<style>
+.competition-page{background:#f7f8fa;min-height:60vh}.competition-heading{margin-bottom:24px}.competition-card{background:#fff;border-radius:16px;padding:24px;box-shadow:0 5px 25px rgba(0,0,0,.06)}.competition-card input:not([type=radio]),.competition-card select,.competition-card textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid #ddd;border-radius:8px;color:#1f2937;-webkit-text-fill-color:#1f2937}.competition-card input:focus,.competition-card select:focus,.competition-card textarea:focus{color:#1f2937;-webkit-text-fill-color:#1f2937}.competition-card input[type=radio]{width:auto;min-height:auto}.competition-card ul.errorlist{color:#b42318;padding-left:18px}
+</style>
+<script>
+    (function () {
+        const typeSelect = document.getElementById("id_entry_type");
+        const partnerFields = [...document.querySelectorAll("[data-doubles-partner]")];
+        if (!typeSelect || !partnerFields.length) return;
+        function updatePartnerField() {
+            partnerFields.forEach(function (field) {
+                field.hidden = typeSelect.value !== "doubles";
+                field.querySelectorAll("input").forEach(function (input) {
+                    input.required = typeSelect.value === "doubles";
+                });
+            });
+        }
+        typeSelect.addEventListener("change", updatePartnerField);
+        updatePartnerField();
+    })();
+</script>
+{% endblock %}

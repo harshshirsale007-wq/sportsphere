@@ -1,0 +1,13 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<div class="page-wrapper"><div class="main-content">
+    {% if messages %}{% for message in messages %}<div class="alert alert-success" role="status" data-site-flash>{{ message }}</div>{% endfor %}{% endif %}
+    <div class="page-title-wrapper"><div class="page-title-box"><h4 class="page-title">Tournament Management</h4></div></div>
+    <div class="card table-card"><div class="card-header"><h4>Tournaments ({{ tournaments|length }})</h4></div><div class="card-body"><div class="table-responsive">
+        <table class="table table-styled mb-0"><thead><tr><th>Name</th><th>Sport</th><th>Organizer</th><th>Dates</th><th>Status</th><th>Teams</th><th>Action</th></tr></thead><tbody>
+        {% for item in tournaments %}<tr><td><a href="{% url 'tournament_detail' item.id %}">{{ item.name }}</a></td><td>{{ item.get_sport_display }}</td><td>{{ item.organizer.full_name }}</td><td>{{ item.start_date }} – {{ item.end_date }}</td><td>{{ item.get_status_display }}</td><td>{{ item.registrations.count }}</td><td><form method="post" action="{% url 'admin_delete_tournament' item.id %}" data-confirm="Delete this tournament and its matches?">{% csrf_token %}<button class="btn btn-sm btn-danger" type="submit">Delete</button></form></td></tr>
+        {% empty %}<tr><td colspan="7" class="text-center">No tournaments have been created.</td></tr>{% endfor %}
+        </tbody></table>
+    </div></div></div>
+</div></div>
+{% endblock %}

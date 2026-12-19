@@ -1,0 +1,91 @@
+<article class="organizer-detail-card organizer-registration-card mb-3">
+    <header class="organizer-detail-card-heading">
+        <div>
+            <h2>{{ registration.team.name }} <span class="status-label status-{{ registration.status }}">{{ registration.get_status_display }}</span></h2>
+            {% if registration.entry_type == "doubles" %}
+                <p>{{ registration.team.get_sport_display }} · {{ registration.tournament.name }} · Doubles pair: {{ registration.registered_by.full_name }} and {{ registration.partner.full_name }}</p>
+            {% elif registration.entry_type == "singles" %}
+                <p>{{ registration.team.get_sport_display }} · {{ registration.tournament.name }} · Singles player: {{ registration.registered_by.full_name }}</p>
+            {% else %}
+                <p>{{ registration.team.get_sport_display }} · {{ registration.tournament.name }} · Captain {{ registration.team.captain.full_name }}</p>
+            {% endif %}
+        </div>
+        {% if not registration.team.is_synthetic %}
+            <a class="organizer-manage-link" href="{% url 'team_detail' registration.team.id %}">Full team details <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+        {% endif %}
+    </header>
+    <div class="organizer-detail-card-body">
+        {% if registration.entry_type == "doubles" %}
+            <p class="organizer-registration-description">Direct doubles entry. Both players are registered as one tournament pair.</p>
+        {% elif registration.entry_type == "singles" %}
+            <p class="organizer-registration-description">Direct singles entry. No captain or team is required.</p>
+        {% else %}
+            <p class="organizer-registration-description">{{ registration.team.description|default:"No team description has been added." }}</p>
+        {% endif %}
+        {% if registration.payment_status == "refunded" %}
+            <p class="organizer-registration-payment is-refunded"><strong>Payment</strong>{% with payment=registration.payment_history|first %}<span>{% if payment.provider_order_id|slice:":11" == "demo_order_" %}Demo payment marked refunded · no money was transferred{% else %}Entry fee refunded{% endif %}</span>{% endwith %}</p>
+        {% elif registration.tournament.registration_fee > 0 and registration.payment_status == "paid" %}
+            <p class="organizer-registration-payment is-paid"><strong>Payment confirmed</strong>{% with payment=registration.paid_payments|first %}{% if payment %}<span>{% if payment.provider_order_id|slice:":11" == "demo_order_" %}Demo payment · no money was transferred{% else %}₹{{ payment.amount }} {{ payment.currency }} received{% endif %}</span>{% endif %}{% endwith %}</p>
+        {% elif registration.tournament.registration_fee > 0 %}
+            <p class="organizer-registration-payment is-pending"><strong>Payment</strong><span>{% if registration.status == "approved" %}Waiting for the registered player{% if registration.entry_type == "doubles" %} or partner{% endif %} to pay{% else %}Payment is due after approval{% endif %}</span></p>
+        {% else %}
+            <p class="organizer-registration-payment is-free"><strong>Entry fee</strong><span>Free registration</span></p>
+        {% endif %}
+        <div class="organizer-registration-squad">
+            <h3>{% if registration.entry_type == "doubles" %}Registered pair{% elif registration.entry_type == "singles" %}Registered player{% else %}Approved squad{% endif %}</h3>
+            <ul>
+                {% if registration.entry_type == "doubles" %}
+                    <li><span>{{ registration.registered_by.full_name }}</span><small>Player 1</small></li>
+                    <li><span>{{ registration.partner.full_name }}</span><small>Player 2</small></li>
+                {% elif registration.entry_type == "singles" %}
+                    <li><span>{{ registration.registered_by.full_name }}</span><small>Singles player</small></li>
+                {% else %}
+                    <li><span>{{ registration.team.captain.full_name }}</span><small>Captain</small></li>
+                {% endif %}
+                {% for membership in registration.team.memberships.all %}
+                    {% if membership.status == "approved" and registration.entry_type == "team" and membership.player_id != registration.team.captain_id %}<li><span>{{ membership.player.full_name }}</span></li>{% endif %}
+                {% endfor %}
+            </ul>
+        </div>
+        {% if registration.withdrawal_request_status == "requested" %}
+            <div class="organizer-withdrawal-request">
+                <strong>{% if registration.entry_type == "team" %}Captain{% else %}Registered player{% endif %} requested to withdraw</strong>
+                <span>Approving this request removes the entry and refunds any paid entry fee.</span>
+            </div>
+            <div class="organizer-detail-registration-actions">
+                <form method="post" data-confirm="Approve this withdrawal request and refund any paid entry fee?">
+                    {% csrf_token %}
+                    <input type="hidden" name="registration_id" value="{{ registration.id }}">
+                    <input type="hidden" name="action" value="approve_withdrawal">
+                    <button class="organizer-detail-button organizer-detail-button-approve" type="submit">Approve withdrawal &amp; refund</button>
+                </form>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="registration_id" value="{{ registration.id }}">
+                    <input type="hidden" name="action" value="decline_withdrawal">
+                    <button class="organizer-detail-button organizer-detail-button-reject" type="submit">Decline request</button>
+                </form>
+            </div>
+        {% elif registration.status == "pending" %}
+            <div class="organizer-detail-registration-actions">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="registration_id" value="{{ registration.id }}">
+                    <input type="hidden" name="action" value="approve">
+                    <button class="organizer-detail-button organizer-detail-button-approve" type="submit">Accept entry</button>
+                </form>
+                <form method="post" data-confirm="Reject this team request?">
+                    {% csrf_token %}
+                    <input type="hidden" name="registration_id" value="{{ registration.id }}">
+                    <input type="hidden" name="action" value="reject">
+                    <button class="organizer-detail-button organizer-detail-button-reject" type="submit">Reject entry</button>
+                </form>
+            </div>
+        {% elif registration.status == "approved" %}
+            <form method="post" action="{% url 'remove_approved_registration' registration.id %}" data-confirm="Remove {{ registration.team.name }} from this tournament? {% if registration.tournament.registration_fee > 0 and registration.payment_status == 'paid' %}The entry fee will be refunded through Razorpay.{% endif %} The team itself will not be deleted.">
+                {% csrf_token %}
+                <button class="organizer-detail-button organizer-detail-button-reject" type="submit">Remove from tournament{% if registration.tournament.registration_fee > 0 and registration.payment_status == "paid" %} and refund{% endif %}</button>
+            </form>
+        {% endif %}
+    </div>
+</article>

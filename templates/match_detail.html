@@ -1,0 +1,188 @@
+{% extends layout_template %}
+{% block title %}{{ match.home_team.name }} vs {{ match.away_team.name }}{% endblock %}
+{% block content %}
+{% if not is_match_organizer %}
+<section class="breadcrumb-section bg-cover"><div class="container"><div class="breadcrumb-content text-center"><h1 class="breadcrumb-title">Match Center</h1><ul class="breadcrumb-list"><li><a href="{% url 'match_list' %}">Matches</a></li><li><i class="fa-solid fa-chevron-right"></i></li><li class="active">{{ match.tournament.name }}</li></ul></div></div></section>
+{% endif %}
+<section class="section-padding match-page"><div class="container">
+    {% if messages %}{% for message in messages %}<div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-{{ message.tags }}{% endif %}" role="status" data-site-flash>{{ message }}</div>{% endfor %}{% endif %}
+    {% if sport == "cricket" %}
+    {% include "partials/cricket_scoreboard.html" %}
+    {% elif sport == "football" %}
+    <article class="football-match-hero" data-football-clock data-score-url="{% url 'match_score_api' match.id %}" data-elapsed-seconds="{{ football_clock.elapsed_seconds|default:0 }}" data-clock-running="{{ football_clock.running|yesno:'true,false' }}">
+        <div class="football-match-hero-top">
+            <div><span class="football-match-kicker">{{ match.tournament.name }} · Football</span><p>{{ match.round_name }}{% if match.venue %} · {{ match.venue.name }}{% endif %}</p></div>
+            <span class="football-match-status{% if football_finished %} is-ended{% elif match.status == 'live' %} is-live{% endif %}" data-match-status-pill>{% if match.status == "live" and not football_finished %}LIVE{% else %}{{ match_display_status }}{% endif %}</span>
+        </div>
+        <div class="football-match-scoreline">
+            <div class="football-match-team{% if match.winner and match.winner.id == match.home_team.id %} is-winner{% endif %}">
+                {% if match.home_team.logo %}<img src="{{ match.home_team.logo.url }}" alt="">{% else %}<span class="football-team-monogram">{{ match.home_team.name|slice:":1"|upper }}</span>{% endif %}
+                <strong>{{ match.home_team.name }}</strong>
+                {% if match.winner and match.winner.id == match.home_team.id %}<span class="football-match-winner-badge">Winner</span>{% endif %}
+            </div>
+            <strong class="football-match-score" data-football-home-score>{{ match.home_score }}</strong>
+            <span class="football-match-score-separator">–</span>
+            <strong class="football-match-score" data-football-away-score>{{ match.away_score }}</strong>
+            <div class="football-match-team{% if match.winner and match.winner.id == match.away_team.id %} is-winner{% endif %}">
+                {% if match.away_team.logo %}<img src="{{ match.away_team.logo.url }}" alt="">{% else %}<span class="football-team-monogram">{{ match.away_team.name|slice:":1"|upper }}</span>{% endif %}
+                <strong>{{ match.away_team.name }}</strong>
+                {% if match.winner and match.winner.id == match.away_team.id %}<span class="football-match-winner-badge">Winner</span>{% endif %}
+            </div>
+        </div>
+        {% if match.status == "completed" %}
+        <div class="football-match-result-banner{% if match.winner %} has-winner{% endif %}" data-match-winner="{% if match.winner %}true{% else %}false{% endif %}" role="status">
+            {% if match.winner %}<span>Full-time winner</span><strong>{{ match.winner.name }} wins!</strong>{% else %}<span>Full-time result</span><strong>Match drawn</strong>{% endif %}
+        </div>
+        {% endif %}
+        <div class="football-match-hero-footer">
+            <div class="public-football-clock"><strong data-football-clock-display>00:00</strong><span data-football-clock-phase>{{ football_clock.phase|default:"first_half"|cut:"_"|title }}</span></div>
+            <p>{{ match.scheduled_at|date:"M d, Y · H:i" }}{% if match.venue %} · {{ match.venue.name }}{% endif %}</p>
+        </div>
+        <p class="football-match-ended-note" data-football-ended-note {% if not football_finished %}hidden{% endif %}>{{ match_ended_message }}</p>
+        {% if match.result_summary %}<p class="football-match-result-summary">{{ match.result_summary }}</p>{% endif %}
+    </article>
+    {% else %}
+    <div class="match-score-card">
+        <span data-match-winner="{% if match.winner %}true{% else %}false{% endif %}">{{ match.tournament.name }} · {{ match.tournament.get_sport_display }} · {% if match.winner %}Winner: {{ match.winner.name }}{% else %}{{ match.get_status_display }}{% endif %}</span>
+        <div class="match-score-line"><div><h2>{{ match.home_team.name }}</h2><strong>{{ match.home_score }}</strong><small>{{ home_win_percentage }}% win rate</small></div><b>VS</b><div><h2>{{ match.away_team.name }}</h2><strong>{{ match.away_score }}</strong><small>{{ away_win_percentage }}% win rate</small></div></div>
+        <p>{{ match.scheduled_at|date:"M d, Y H:i" }} · {{ match.venue|default:"Venue TBA" }} · {{ match.round_name }}</p>
+        {% if match.result_summary %}<p><strong>{{ match.result_summary }}</strong></p>{% endif %}
+    </div>
+    {% endif %}
+    {% if is_match_organizer and assigned_scoring_staff %}
+    <div class="competition-card mt-4">
+        <h3>Assigned scoring staff</h3>
+        <p><strong>Name:</strong> {{ assigned_scoring_staff.full_name }}</p>
+        <p><strong>Username:</strong> {{ assigned_scoring_staff.username }}</p>
+        <p><strong>Email:</strong> {{ assigned_scoring_staff.email }}</p>
+        {% if scoring_credentials %}
+            <div class="alert alert-success" role="status" data-site-flash>
+                <strong>Login credentials — save them now. The password is shown only once.</strong><br>
+                Username: <code>{{ scoring_credentials.username }}</code><br>
+                Email: <code>{{ scoring_credentials.email }}</code><br>
+                Password: <code>{{ scoring_credentials.password }}</code>
+            </div>
+        {% else %}
+            <p><small>The password is hidden after its one-time display. It is not stored in a readable form.</small></p>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% if sport == "football" %}
+    <div class="football-match-center-content" id="public-match-supporting-content">
+        <section class="football-match-tabs competition-card" data-match-tabs>
+            <nav class="football-match-tab-list" role="tablist" aria-label="Match information">
+                <button type="button" role="tab" id="football-tab-events" aria-controls="football-panel-events" aria-selected="true" data-match-tab="events">Events</button>
+                <button type="button" role="tab" id="football-tab-details" aria-controls="football-panel-details" aria-selected="false" data-match-tab="details" tabindex="-1">Details</button>
+                <button type="button" role="tab" id="football-tab-lineups" aria-controls="football-panel-lineups" aria-selected="false" data-match-tab="lineups" tabindex="-1">Line-ups</button>
+                <button type="button" role="tab" id="football-tab-stats" aria-controls="football-panel-stats" aria-selected="false" data-match-tab="stats" tabindex="-1">Stats</button>
+            </nav>
+            <section id="football-panel-events" role="tabpanel" aria-labelledby="football-tab-events" data-match-panel="events">
+                <h2>Match events</h2>
+                <div class="football-match-event-list" id="football-match-event-list">
+                    {% for event in football_timeline_events %}
+                    <article class="football-match-event">
+                        <time>{{ event.created_at|date:"M d · H:i" }}</time>
+                        <div><strong>{{ event.label }}</strong><p>{% if event.team %}{{ event.team }} · {% endif %}{{ event.description }}</p></div>
+                    </article>
+                    {% empty %}<p class="football-match-empty">No match events have been recorded yet.</p>{% endfor %}
+                </div>
+            </section>
+            <section id="football-panel-details" role="tabpanel" aria-labelledby="football-tab-details" data-match-panel="details" hidden>
+                <h2>Match details</h2>
+                <dl class="football-match-detail-list">
+                    <div><dt>Tournament</dt><dd>{{ match.tournament.name }}</dd></div>
+                    <div><dt>Sport</dt><dd>Football</dd></div>
+                    <div><dt>Round</dt><dd>{{ match.round_name|default:"—" }}</dd></div>
+                    <div><dt>Venue</dt><dd>{{ match.venue|default:"Venue to be announced" }}</dd></div>
+                    <div><dt>Scheduled</dt><dd>{{ match.scheduled_at|date:"M d, Y · H:i" }}</dd></div>
+                </dl>
+            </section>
+            <section id="football-panel-lineups" role="tabpanel" aria-labelledby="football-tab-lineups" data-match-panel="lineups" hidden>
+                <h2>Team line-ups</h2>
+                <p class="football-match-empty">Starting line-ups have not been recorded for this match.</p>
+            </section>
+            <section id="football-panel-stats" role="tabpanel" aria-labelledby="football-tab-stats" data-match-panel="stats" hidden>
+                <h2>Match stats</h2>
+                <div class="football-match-stats">
+                    <div><h3>{{ match.home_team.name }}</h3><pre>{{ match.home_statistics|pprint }}</pre></div>
+                    <div><h3>{{ match.away_team.name }}</h3><pre>{{ match.away_statistics|pprint }}</pre></div>
+                </div>
+            </section>
+        </section>
+        {% if can_edit_score %}<aside class="competition-card football-match-organizer-controls"><h2>Score and result controls</h2><p>{% if football_finished and match.status != "completed" %}The full-time score is provisional until you confirm the official result.{% else %}Update the score and submit the official result when ready.{% endif %}</p>
+            <form method="post">{% csrf_token %}
+                <label>Status</label>{{ form.status }}{{ form.status.errors }}
+                <div class="row"><div class="col-6"><label>{{ match.home_team.name }} score</label>{{ form.home_score }}{{ form.home_score.errors }}</div><div class="col-6"><label>{{ match.away_team.name }} score</label>{{ form.away_score }}{{ form.away_score.errors }}</div></div>
+                <label>{{ match.home_team.name }} sport stats (JSON)</label>{{ form.home_statistics }}{{ form.home_statistics.errors }}
+                <label>{{ match.away_team.name }} sport stats (JSON)</label>{{ form.away_statistics }}{{ form.away_statistics.errors }}
+                <label>Result summary</label>{{ form.result_summary }}{{ form.result_summary.errors }}
+                <hr><h4>Timeline event (optional)</h4>
+                <label>Event type</label>{{ form.event_type }}{{ form.event_type.errors }}
+                <label>Period or time</label>{{ form.minute_or_period }}
+                <label>Description</label>{{ form.event_description }}{{ form.event_description.errors }}
+                {% if football_finished and match.status != "completed" %}
+                <button class="football-match-confirm-result mt-3" type="submit" name="confirm_official_result" value="1">{% if is_semifinal %}Confirm result and advance winner{% else %}Confirm official result{% endif %}</button>
+                {% endif %}
+                <button class="theme-btn mt-3" type="submit">Save score update</button>
+            </form>
+        </aside>{% endif %}
+    </div>
+    {% else %}
+    <div class="row g-4 mt-1" id="public-match-supporting-content" data-hide-after-completion="{% if sport == 'cricket' and not is_scorer %}true{% else %}false{% endif %}" {% if sport == "cricket" and match.status == "completed" and not is_scorer %}hidden{% endif %}>
+        <div class="col-lg-7"><div class="competition-card h-100">{% if sport != "cricket" %}<h3>Sport statistics</h3><div class="row"><div class="col-md-6"><h4>{{ match.home_team.name }}</h4><pre>{{ match.home_statistics|pprint }}</pre></div><div class="col-md-6"><h4>{{ match.away_team.name }}</h4><pre>{{ match.away_statistics|pprint }}</pre></div></div>{% endif %}
+            <h3 class="mt-4">Match timeline</h3>{% for event in events %}<div class="timeline-event"><strong>{{ event.event_type }}{% if event.minute_or_period %} · {{ event.minute_or_period }}{% endif %}</strong><p>{{ event.description }}</p></div>{% empty %}<p>No match events recorded.</p>{% endfor %}
+        </div></div>
+        {% if can_edit_score %}<div class="col-lg-5"><div class="competition-card"><h3>Score and result controls</h3><p>Enter a whole-number score and optional sport-specific JSON, e.g. {"overs": 20, "wickets": 4}.</p>
+            <form method="post">{% csrf_token %}
+                <label>Status</label>{{ form.status }}{{ form.status.errors }}
+                <div class="row"><div class="col-6"><label>{{ match.home_team.name }} score</label>{{ form.home_score }}{{ form.home_score.errors }}</div><div class="col-6"><label>{{ match.away_team.name }} score</label>{{ form.away_score }}{{ form.away_score.errors }}</div></div>
+                <label>{{ match.home_team.name }} sport stats (JSON)</label>{{ form.home_statistics }}{{ form.home_statistics.errors }}
+                <label>{{ match.away_team.name }} sport stats (JSON)</label>{{ form.away_statistics }}{{ form.away_statistics.errors }}
+                <label>Result summary</label>{{ form.result_summary }}{{ form.result_summary.errors }}
+                <hr><h4>Timeline event (optional)</h4>
+                <label>Event type</label>{{ form.event_type }}{{ form.event_type.errors }}
+                <label>Period or time</label>{{ form.minute_or_period }}
+                <label>Description</label>{{ form.event_description }}{{ form.event_description.errors }}
+                <button class="theme-btn mt-3" type="submit">Save score update</button>
+            </form>
+        </div></div>{% endif %}
+    </div>
+    {% endif %}
+</div></section>
+{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="/static/css/cricket-scoreboard.css?v=20261203-4">
+<style>
+.match-page{background:#f7f8fa}
+.match-page #public-match-supporting-content[hidden]{display:none!important}
+.match-score-card,.competition-card{background:#fff;border-radius:16px;padding:24px;box-shadow:0 5px 25px rgba(0,0,0,.06)}
+.match-score-card>span{color:#ff4c00;font-weight:700}
+.match-score-line{display:flex;justify-content:space-around;align-items:center;text-align:center;gap:12px;padding:20px 0}
+.match-score-line h2{font-size:22px}
+.match-score-line strong{display:block;font-size:44px}
+.match-score-line small{color:#777}
+.public-football-clock{display:flex;align-items:center;gap:12px;margin:8px auto 16px;width:max-content}
+.public-football-clock strong{font-size:30px;font-variant-numeric:tabular-nums}
+.public-football-clock span{color:#777;font-weight:700}
+.competition-card label{display:block;font-weight:600;margin:12px 0 5px}
+.competition-card input,.competition-card select,.competition-card textarea{width:100%;padding:9px 11px;border:1px solid #ddd;border-radius:7px}
+.competition-card textarea{min-height:70px}
+.competition-card ul{color:#b42318}
+.timeline-event{border-left:3px solid #ff4c00;padding:8px 14px;margin:12px 0}
+.timeline-event p{margin:4px 0}
+.competition-card pre{white-space:pre-wrap;background:#f7f8fa;border-radius:6px;padding:10px}
+.football-match-confirm-result{display:block;width:100%;min-height:48px;padding:10px 16px;border:0;border-radius:8px;background:#15803d;color:#fff;font-size:14px;font-weight:700}
+.football-match-confirm-result:hover{background:#166534}
+.football-match-confirm-result:focus-visible{outline:3px solid rgba(21,128,61,.25);outline-offset:2px}
+</style>
+<link rel="stylesheet" href="/static/css/football-match-center.css?v=20261209-2">
+{% endblock %}
+{% block extra_js %}
+<script src="/static/js/match-celebration.js?v=20261203-4"></script>
+{% if sport == "cricket" %}
+<script src="/static/js/cricket-scoreboard.js?v=20261203-4"></script>
+{% elif sport == "football" %}
+<script src="/static/js/football-match-clock.js?v=20261208-3"></script>
+<script src="/static/js/football-match-center.js?v=20261208-2"></script>
+{% endif %}
+{% endblock %}

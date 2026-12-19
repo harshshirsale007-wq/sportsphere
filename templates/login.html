@@ -1,0 +1,279 @@
+
+{% extends "base.html" %}
+
+{% block site_header %}{% endblock %}
+{% block site_footer %}{% endblock %}
+
+{% block content %}
+<style>
+    /* Keep the login page consistent with the Nitro theme */
+    .nitro-login-page {
+        min-height: 75vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 60px 15px;
+        background:
+            linear-gradient(rgba(10, 10, 10, 0.78),
+                            rgba(10, 10, 10, 0.88)),
+            url("/static/img/home-1/hero-bg.jpg") center/cover no-repeat;
+    }
+
+    .nitro-login-page .login-container {
+        width: 100%;
+        max-width: 470px;
+        margin: 0 auto;
+    }
+
+    .nitro-login-page .login-box {
+        padding: 40px;
+        background: rgba(20, 20, 20, 0.94);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 6px;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.35);
+        color: #fff;
+    }
+
+    .nitro-login-page .login-box a,
+    .nitro-login-page .login-heading h2,
+    .nitro-login-page .login-heading h2 span {
+        color: #fff;
+    }
+
+    .nitro-login-page .login-heading {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .nitro-login-page .login-heading h2 {
+        margin-bottom: 10px;
+        text-transform: uppercase;
+    }
+
+    .nitro-login-page .login-heading p {
+        margin-bottom: 0;
+    }
+
+    .nitro-login-page .login-field {
+        margin-bottom: 22px;
+    }
+
+    .nitro-login-page .login-field label {
+        display: block;
+        margin-bottom: 9px;
+        font-weight: 600;
+    }
+
+    .nitro-login-page .login-field input {
+        display: block;
+        width: 100%;
+        height: 52px;
+        padding: 12px 15px;
+        color: inherit;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 4px;
+        outline: none;
+        box-sizing: border-box;
+    }
+
+    .nitro-login-page .login-field input::placeholder {
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    .nitro-login-page .login-field input:focus {
+        border-color: var(--theme, #e60023);
+    }
+
+    .nitro-login-page .login-options {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 25px;
+        font-size: 14px;
+    }
+
+    .nitro-login-page .remember-option {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin: 0;
+    }
+
+    .nitro-login-page .remember-option input {
+        accent-color: var(--theme, #e60023);
+    }
+
+    .nitro-login-page .login-link {
+        text-decoration: none;
+    }
+
+    .nitro-login-page .login-submit {
+        width: 100%;
+        justify-content: center;
+        cursor: pointer;
+        color: #fff;
+    }
+
+    .nitro-login-page .register-text {
+        text-align: center;
+        margin: 25px 0 0;
+    }
+
+    .nitro-login-page .register-text a {
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .nitro-login-page .login-help {
+        margin-top: 24px;
+        padding: 18px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 6px;
+    }
+
+    .nitro-login-page .login-help h3 {
+        margin: 0 0 12px;
+        color: #fff;
+        font-size: 16px;
+    }
+
+    .nitro-login-page .login-help p {
+        margin: 0 0 12px;
+        color: rgba(255, 255, 255, 0.82);
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .nitro-login-page .login-help p:last-child {
+        margin-bottom: 0;
+    }
+
+    .nitro-login-page .login-help a {
+        color: #ff9a70;
+        font-weight: 700;
+    }
+
+    .nitro-login-page .login-messages {
+        margin-bottom: 20px;
+        color: #ffb3b3;
+    }
+
+    .nitro-login-page .login-messages p {
+        margin: 0 0 6px;
+    }
+
+    .nitro-login-page .back-home {
+        display: block;
+        text-align: center;
+        margin-top: 22px;
+        text-decoration: none;
+    }
+
+    @media (max-width: 480px) {
+        .nitro-login-page {
+            padding: 35px 15px;
+        }
+
+        .nitro-login-page .login-box {
+            padding: 28px 22px;
+        }
+    }
+</style>
+
+<section class="nitro-login-page">
+    <div class="container">
+        <div class="login-container">
+            <div class="login-box">
+
+                <div class="login-heading">
+                    <h2 class="hero_title">
+                        Member <span>Login</span>
+                    </h2>
+                    <p>Sign in with the account you use as a team captain or tournament organizer.</p>
+                </div>
+
+                {% if messages %}
+                    <div class="login-messages" role="alert" data-site-flash>
+                        {% for message in messages %}
+                            <p>{{ message }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <form method="POST" action="{% url 'login' %}">
+                    {% csrf_token %}
+
+                    <div class="login-field">
+                        <label for="email">Email or username</label>
+                        <input
+                            type="text"
+                            id="email"
+                            name="email"
+                            placeholder="Enter your email or username"
+                            autocomplete="username"
+                            required
+                        >
+                    </div>
+
+                    <div class="login-field">
+                        <label for="password">Password</label>
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+                    </div>
+
+                    <div class="login-options">
+                        <label class="remember-option">
+                            <input type="checkbox" name="remember_me">
+                            Remember me
+                        </label>
+
+                        <a
+                            href="{% url 'email_forgotpw' %}"
+                            class="login-link"
+                        >
+                            Forgot password?
+                        </a>
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="theme-btn login-submit"
+                    >
+                        Login
+                        <i class="fa-solid fa-arrow-up-right"></i>
+                    </button>
+                </form>
+
+                <p class="register-text">
+                    Don't have an account?
+                    <a href="{% url 'signup' %}" class="login-link">
+                        Register Now
+                    </a>
+                </p>
+
+                <aside class="login-help" aria-label="How tournament requests work">
+                    <h3>Looking for a team request?</h3>
+                    <p><strong>Captain:</strong> Sign in, <a href="{% url 'tournament_list' %}">browse tournaments</a>, open one, choose <strong>Request tournament spot</strong>, select an existing team, then send the request. Track it in <strong>My registrations</strong>. Pay only after the organizer approves it.</p>
+                    <p><strong>Organizer:</strong> Sign in with your organizer account. Requests appear on the organizer dashboard under <strong>Team requests awaiting review</strong>, or open <strong>Manage registrations</strong> in the sidebar.</p>
+                </aside>
+
+                <a href="/" class="back-home">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Back to Home
+                </a>
+
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

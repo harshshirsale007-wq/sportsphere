@@ -1,0 +1,80 @@
+{% extends "organizer/base.html" %}
+{% block title %}Manage Registrations{% endblock %}
+{% block content %}
+<div class="organizer-dashboard">
+    <header class="organizer-hero"><div class="organizer-hero-copy"><span class="organizer-eyebrow">Organizer workspace</span><h1>Team registrations</h1><p>Review incoming team requests, check payment and squad details, and manage each tournament entry.</p></div><a class="organizer-hero-action" href="{% url 'organizer_dashboard' %}">My tournaments</a></header>
+    {% if messages %}{% for message in messages %}<div class="organizer-alert organizer-alert-{{ message.tags }}" role="status" data-site-flash>{{ message }}</div>{% endfor %}{% endif %}
+    <section class="organizer-workspace organizer-registration-section" aria-labelledby="withdrawal-requests">
+        <div class="organizer-workspace-heading"><div><h2 id="withdrawal-requests">Withdrawal requests <span class="organizer-registration-count">{{ withdrawal_requests|length }}</span></h2><p>Review captain requests. Approving withdraws the team and refunds any captured entry fee.</p></div></div>
+        {% for registration in withdrawal_requests %}
+            {% include "organizer/_registration_card.html" with registration=registration %}
+        {% empty %}
+            <div class="organizer-registration-empty"><i class="fas fa-rotate-left" aria-hidden="true"></i><div><strong>No withdrawal requests</strong><span>Captain requests to leave a tournament will appear here.</span></div></div>
+        {% endfor %}
+    </section>
+    <section class="organizer-workspace organizer-registration-section" aria-labelledby="pending-team-requests">
+        <div class="organizer-workspace-heading"><div><h2 id="pending-team-requests">Requests awaiting your decision <span class="organizer-registration-count">{{ pending_registrations|length }}</span></h2><p>Accepting a paid request lets the captain securely pay the entry fee. Free registrations are confirmed immediately.</p></div></div>
+        {% for registration in pending_registrations %}
+            {% include "organizer/_registration_card.html" with registration=registration %}
+        {% empty %}
+            <div class="organizer-registration-empty"><i class="fas fa-check-circle" aria-hidden="true"></i><div><strong>All caught up</strong><span>There are no team requests waiting for your review.</span></div></div>
+        {% endfor %}
+    </section>
+    <section class="organizer-workspace organizer-registration-section" aria-labelledby="registration-history">
+        <div class="organizer-workspace-heading"><div><h2 id="registration-history">Registration history</h2><p>Approved, declined, withdrawn, and refunded teams.</p></div></div>
+        {% for registration in reviewed_registrations %}
+            {% include "organizer/_registration_card.html" with registration=registration %}
+        {% empty %}
+            <div class="organizer-registration-empty"><i class="fas fa-users" aria-hidden="true"></i><div><strong>No registration history yet</strong><span>Reviewed team entries will appear here.</span></div></div>
+        {% endfor %}
+    </section>
+</div>
+{% endblock %}
+{% block extra_css %}
+<style>
+.organizer-registration-section{margin-top:24px}
+.organizer-registration-section .organizer-workspace-heading{padding:20px 22px}
+.organizer-registration-section .organizer-workspace-heading h2{display:flex;align-items:center;gap:10px;color:#101828;font-size:20px;font-weight:750;line-height:1.35}
+.organizer-registration-section .organizer-workspace-heading p{margin:6px 0 0;color:#475467;font-size:14px;line-height:1.55}
+.organizer-registration-count{display:inline-grid;min-width:28px;height:28px;place-items:center;padding:0 8px;border-radius:999px;background:#fff0e8;color:#c2410c;font-size:13px;font-weight:800}
+.organizer-registration-empty{display:flex;align-items:center;gap:14px;padding:20px 22px;border:1px solid #e4e7ec;border-radius:10px;background:#fff;color:#344054}
+.organizer-registration-empty>i{display:grid;width:38px;height:38px;flex:0 0 38px;place-items:center;border-radius:50%;background:#ecfdf3;color:#07834f}
+.organizer-registration-empty div{display:grid;gap:3px}
+.organizer-registration-empty strong{font-size:15px}
+.organizer-registration-empty span{color:#667085;font-size:14px;line-height:1.5}
+.organizer-dashboard .organizer-registration-card{margin:0 0 16px!important;border:1px solid #e4e7ec;border-radius:12px;box-shadow:0 3px 12px rgba(16,24,40,.05)}
+.organizer-dashboard .organizer-registration-card .organizer-detail-card-heading{min-height:0;justify-content:space-between;align-items:center;gap:16px;padding:18px 22px;background:#fff}
+.organizer-dashboard .organizer-registration-card .organizer-detail-card-heading>div{min-width:0}
+.organizer-dashboard .organizer-registration-card .organizer-detail-card-heading h2{display:flex;align-items:center;flex-wrap:wrap;gap:10px;color:#101828;font-size:20px;font-weight:750;line-height:1.35;overflow-wrap:anywhere}
+.organizer-dashboard .organizer-registration-card .organizer-detail-card-heading p{margin:6px 0 0;color:#475467;font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.organizer-dashboard .organizer-registration-card .status-label{padding:5px 9px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.3}
+.organizer-dashboard .organizer-registration-card .organizer-manage-link{display:inline-flex;flex:0 0 auto;align-items:center;gap:8px;padding:10px 12px;border:1px solid #d0d5dd;border-radius:7px;color:#344054;font-size:13px;font-weight:700;text-decoration:none}
+.organizer-dashboard .organizer-registration-card .organizer-manage-link:hover{border-color:#ff4c00;color:#c2410c;background:#fff7f2}
+.organizer-dashboard .organizer-registration-card .organizer-detail-card-body{display:grid;gap:14px;padding:18px 22px}
+.organizer-registration-description{margin:0;color:#475467;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.organizer-registration-payment{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0;padding:12px 14px;border:1px solid #e4e7ec;border-radius:8px;background:#f9fafb;color:#344054;font-size:14px;line-height:1.5}
+.organizer-registration-payment strong{font-weight:750}
+.organizer-registration-payment span{color:#475467}
+.organizer-registration-payment.is-paid{border-color:#abefc6;background:#ecfdf3}
+.organizer-registration-payment.is-paid strong,.organizer-registration-payment.is-paid span{color:#067647}
+.organizer-registration-payment.is-refunded{border-color:#b2ddff;background:#eff8ff}
+.organizer-registration-payment.is-refunded strong,.organizer-registration-payment.is-refunded span{color:#175cd3}
+.organizer-registration-payment.is-pending{border-color:#fedf89;background:#fffaeb}
+.organizer-registration-payment.is-pending strong,.organizer-registration-payment.is-pending span{color:#93370d}
+.organizer-registration-payment.is-free{border-color:#d1e9ff;background:#eff8ff}
+.organizer-registration-payment.is-free strong,.organizer-registration-payment.is-free span{color:#1849a9}
+.organizer-registration-squad{display:grid;gap:10px}
+.organizer-registration-squad h3{margin:0;color:#101828;font-size:16px;font-weight:750;text-transform:none}
+.organizer-registration-squad ul{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.organizer-registration-squad li{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:7px 10px;border:1px solid #e4e7ec;border-radius:7px;background:#fff;color:#344054;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.organizer-registration-squad li small{color:#667085;font-size:12px}
+.organizer-dashboard .organizer-registration-card .organizer-detail-registration-actions{gap:10px;margin-top:2px}
+.organizer-dashboard .organizer-registration-card .organizer-detail-button-approve,.organizer-dashboard .organizer-registration-card .organizer-detail-button-reject{min-height:40px;padding:0 15px;border-radius:7px;font-size:14px;font-weight:700}
+.organizer-dashboard .organizer-registration-card .organizer-detail-card-body>form>.organizer-detail-button-reject{min-height:40px;padding:0 15px;border-radius:7px;font-size:14px;font-weight:700}
+.organizer-withdrawal-request{display:grid;gap:4px;padding:12px 14px;border:1px solid #fedf89;border-radius:8px;background:#fffaeb;color:#93370d;font-size:14px;line-height:1.5}
+.organizer-withdrawal-request strong{font-weight:750}
+.organizer-withdrawal-request span{color:#7a2e0e}
+@media(max-width:640px){.organizer-registration-section .organizer-workspace-heading{padding:16px}.organizer-registration-section .organizer-workspace-heading h2{align-items:flex-start;font-size:18px}.organizer-registration-empty{padding:16px}}
+@media(max-width:640px){.organizer-dashboard .organizer-registration-card .organizer-detail-card-heading{align-items:flex-start;flex-direction:column;padding:16px}.organizer-dashboard .organizer-registration-card .organizer-detail-card-heading h2{font-size:18px}.organizer-dashboard .organizer-registration-card .organizer-detail-card-heading p{font-size:13px}.organizer-dashboard .organizer-registration-card .organizer-detail-card-body{padding:16px}.organizer-dashboard .organizer-registration-card .organizer-manage-link{align-self:flex-start}}
+</style>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="breadcrumb-section bg-cover"><div class="container"><div class="breadcrumb-content text-center"><h1 class="breadcrumb-title">Matches</h1><ul class="breadcrumb-list"><li><a href="{% url 'home' %}">Home</a></li><li><i class="fa-solid fa-chevron-right"></i></li><li class="active">Matches</li></ul></div></div></section>
+<section class="section-padding match-page"><div class="container">
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4"><div><h2>Fixtures and results</h2><p>Scheduled matches, live scores, and completed results.</p></div>
+        <form method="get"><select name="status"><option value="">All statuses</option>{% for value,label in status_choices %}<option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="theme-btn" type="submit">Filter</button></form>
+    </div>
+    <div class="row g-3">{% for match in matches %}<div class="col-md-6"><article class="match-list-card">
+        <div class="d-flex justify-content-between"><span>{{ match.tournament.name }}</span><span class="match-state">{% if match.sport == "football" %}{% if match.status == "completed" or match.sport_state.football_clock.phase == "full_time" %}Ended{% else %}{{ match.get_status_display }}{% endif %}{% else %}{{ match.get_status_display }}{% endif %}</span></div>
+        <h3>{% if match.home_team %}{{ match.home_team.name }}{% elif match.home_source_match %}Winner of {{ match.home_source_match.round_name }}{% else %}To be determined{% endif %} <strong>{{ match.home_score }} – {{ match.away_score }}</strong> {% if match.away_team %}{{ match.away_team.name }}{% elif match.away_source_match %}Winner of {{ match.away_source_match.round_name }}{% else %}To be determined{% endif %}</h3>
+        <p>{{ match.scheduled_at|date:"M d, Y H:i" }} · {{ match.venue|default:"Venue TBA" }}{% if match.round_name %} · {{ match.round_name }}{% endif %}</p>
+        {% if match.home_team and match.away_team %}<a href="{% url 'match_detail' match.id %}">Score and match details</a>{% else %}<span>Teams are determined from earlier rounds.</span>{% endif %}
+    </article></div>{% empty %}<div class="col-12"><div class="match-list-card">No matches found for this filter.</div></div>{% endfor %}</div>
+</div></section>
+{% endblock %}
+{% block extra_css %}<style>.match-page{background:#f7f8fa}.match-list-card{background:#fff;border-radius:14px;padding:20px;box-shadow:0 5px 20px rgba(0,0,0,.05)}.match-list-card h3{font-size:20px;margin:16px 0 8px}.match-list-card p{color:#777}.match-state{color:#ff4c00;font-weight:700}</style>{% endblock %}

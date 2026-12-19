@@ -1,0 +1,864 @@
+.captain-workspace {
+  --captain-ink: #172033;
+  --captain-muted: #657187;
+  --captain-line: #e2e7ef;
+  --captain-surface: #fff;
+  --captain-canvas: #f4f6fa;
+  --captain-accent: #f25a20;
+  --captain-accent-dark: #d74712;
+  color: var(--captain-ink);
+  background: var(--captain-canvas);
+}
+
+.captain-workspace .container {
+  max-width: 1200px;
+}
+
+.captain-workspace h2,
+.captain-workspace h3,
+.captain-workspace h4 {
+  color: var(--captain-ink);
+  font-weight: 750;
+  letter-spacing: -.025em;
+}
+
+.captain-workspace p {
+  color: var(--captain-muted);
+  line-height: 1.65;
+}
+
+.captain-workspace .theme-btn,
+.captain-workspace .btn {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 17px;
+  border: 0;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  transition: background-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+.captain-workspace .theme-btn {
+  background: var(--captain-accent);
+  color: #fff;
+}
+
+.captain-workspace .theme-btn:hover,
+.captain-workspace .btn-primary:hover {
+  background: var(--captain-accent-dark);
+  color: #fff;
+  box-shadow: 0 7px 18px rgba(217, 71, 18, .2);
+  transform: translateY(-1px);
+}
+
+.captain-workspace .btn-primary {
+  background: #18233d;
+  color: #fff;
+}
+
+.captain-workspace .btn-outline-primary,
+.captain-workspace .btn-outline-secondary {
+  border: 1px solid #d5dce7;
+  background: #fff;
+  color: #28354c;
+}
+
+.captain-workspace .btn-outline-primary:hover,
+.captain-workspace .btn-outline-secondary:hover {
+  border-color: #f3a185;
+  background: #fff5f0;
+  color: #bd3b0d;
+}
+
+.captain-workspace input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.captain-workspace select,
+.captain-workspace textarea {
+  min-height: 46px;
+  padding: 10px 13px;
+  border: 1px solid #d5dce7;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--captain-ink);
+  font-size: 15px;
+  line-height: 1.45;
+  box-shadow: none;
+}
+
+.captain-workspace textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+.captain-workspace input:focus,
+.captain-workspace select:focus,
+.captain-workspace textarea:focus {
+  border-color: var(--captain-accent);
+  outline: 0;
+  box-shadow: 0 0 0 4px rgba(242, 90, 32, .12);
+}
+
+.captain-workspace input::placeholder,
+.captain-workspace textarea::placeholder {
+  color: #8a94a5;
+}
+
+.captain-workspace label,
+.captain-workspace legend {
+  display: block;
+  margin-bottom: 7px;
+  color: #344158;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.captain-workspace .errorlist {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  color: #b42318;
+  font-size: 13px;
+}
+
+.captain-workspace .alert {
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-size: 14px;
+}
+
+.captain-workspace .alert-success {
+  border-color: #b7e4c7;
+  background: #effaf3;
+  color: #17663b;
+}
+
+.captain-workspace .alert-danger {
+  border-color: #f3c1bf;
+  background: #fff4f3;
+  color: #a52b25;
+}
+
+.captain-workspace .competition-heading,
+.captain-workspace .team-page-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+
+.captain-workspace .competition-heading h2,
+.captain-workspace .team-page-heading h2 {
+  margin: 0 0 7px;
+  font-size: clamp(24px, 3vw, 32px);
+}
+
+.captain-workspace .competition-heading p,
+.captain-workspace .team-page-heading p {
+  margin: 0;
+  font-size: 15px;
+}
+
+.captain-workspace .competition-card,
+.captain-workspace .team-create-card,
+.captain-workspace .team-list-card,
+.captain-workspace .team-empty-state,
+.captain-workspace .payment-card {
+  border: 1px solid var(--captain-line);
+  border-radius: 14px;
+  background: var(--captain-surface);
+  box-shadow: 0 8px 26px rgba(27, 39, 61, .055);
+}
+
+.captain-workspace .competition-card,
+.captain-workspace .team-create-card {
+  padding: clamp(20px, 3vw, 30px);
+}
+
+.captain-workspace .competition-card h2,
+.captain-workspace .team-create-card h3 {
+  margin: 0 0 12px;
+  font-size: 22px;
+}
+
+.captain-workspace .competition-card h3 {
+  font-size: 21px;
+  line-height: 1.3;
+}
+
+.captain-workspace .competition-card > p {
+  margin-bottom: 11px;
+  font-size: 14px;
+}
+
+.captain-workspace .competition-card > p strong {
+  color: #344158;
+}
+
+.captain-workspace .competition-card a:not(.theme-btn) {
+  color: #c6400e;
+  font-weight: 650;
+  text-decoration-color: rgba(198, 64, 14, .35);
+  text-underline-offset: 3px;
+}
+
+.captain-workspace .competition-kicker,
+.captain-workspace .team-sport {
+  display: inline-flex;
+  margin-bottom: 8px;
+  color: #ca4819;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .075em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.captain-workspace .competition-page .row.g-4 > [class*="col-"] {
+  min-width: 0;
+}
+
+.captain-workspace .competition-page .row.g-4 article {
+  height: 100%;
+}
+
+.captain-workspace .team-create-card {
+  margin-bottom: 24px;
+}
+
+.captain-workspace.team-page {
+  padding: 48px 0!important;
+}
+
+.captain-workspace .team-page-heading {
+  margin-bottom: 18px;
+}
+
+.captain-workspace .team-create-card > p {
+  margin-bottom: 20px;
+}
+
+.captain-workspace .team-list-card {
+  align-items: flex-start;
+  gap: 18px;
+  padding: 22px;
+  transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+}
+
+.captain-workspace .team-list-card:hover {
+  transform: translateY(-3px);
+  border-color: #f3b49b;
+  box-shadow: 0 14px 34px rgba(27, 39, 61, .1);
+}
+
+.captain-workspace .team-list-logo {
+  width: 76px;
+  height: 76px;
+  border: 1px solid #edf0f5;
+  border-radius: 14px;
+  background: #fff5f0;
+}
+
+.captain-workspace .team-list-details {
+  min-width: 0;
+}
+
+.captain-workspace .team-list-details h3 {
+  margin: 0 0 10px;
+  font-size: 21px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.captain-workspace .team-list-details p {
+  margin: 0 0 5px;
+  font-size: 14px;
+}
+
+.captain-workspace .team-list-details .theme-btn {
+  margin-top: 12px;
+}
+
+.captain-workspace .team-empty-state {
+  padding: 38px 22px;
+  color: var(--captain-muted);
+  font-size: 15px;
+  text-align: center;
+}
+
+.team-profile-hero.captain-workspace {
+  padding: 145px 0 42px;
+  background:
+    radial-gradient(ellipse at 85% 12%, rgba(255, 115, 64, .22), transparent 34%),
+    linear-gradient(125deg, #0d1530, #182544 68%, #283353);
+}
+
+.team-profile-hero.captain-workspace .team-back-link {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 18px;
+  color: rgba(255, 255, 255, .78);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.team-profile-hero.captain-workspace .team-profile-banner {
+  align-items: center;
+  gap: 28px;
+  padding: clamp(22px, 4vw, 36px);
+  border: 1px solid rgba(255, 255, 255, .13);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .07);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, .14);
+  backdrop-filter: blur(12px);
+}
+
+.team-profile-hero.captain-workspace .team-profile-identity {
+  gap: 22px;
+}
+
+.team-profile-hero.captain-workspace .team-profile-logo {
+  width: 96px;
+  height: 96px;
+  flex-basis: 96px;
+  border: 3px solid rgba(255, 255, 255, .75);
+  border-radius: 19px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .18);
+}
+
+.team-profile-hero.captain-workspace .team-profile-copy h1 {
+  margin: 5px 0 8px;
+  color: #fff;
+  font-size: clamp(32px, 5vw, 48px);
+  font-weight: 800;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+
+.team-profile-hero.captain-workspace .team-profile-sport {
+  color: #ff9a72;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .11em;
+  text-transform: uppercase;
+}
+
+.team-profile-hero.captain-workspace .team-profile-captain,
+.team-profile-hero.captain-workspace .team-profile-meta {
+  color: rgba(255, 255, 255, .76);
+  font-size: 14px;
+}
+
+.team-profile-hero.captain-workspace .team-profile-meta {
+  gap: 10px 18px;
+  margin-top: 14px;
+}
+
+.team-profile-hero.captain-workspace .team-profile-count {
+  color: #fff;
+}
+
+.team-profile-hero.captain-workspace .team-profile-count strong {
+  font-size: 34px;
+}
+
+.team-detail-page.captain-workspace {
+  padding: 34px 0 74px;
+}
+
+.captain-workspace .team-detail-card {
+  margin-bottom: 22px;
+  padding: clamp(20px, 3vw, 30px);
+  border: 1px solid var(--captain-line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 26px rgba(27, 39, 61, .05);
+}
+
+.captain-workspace .team-card-heading {
+  margin-bottom: 8px;
+}
+
+.captain-workspace .team-card-heading h2 {
+  font-size: 22px;
+}
+
+.captain-workspace .team-card-description {
+  margin: 8px 0 18px;
+  color: var(--captain-muted);
+  font-size: 14px;
+}
+
+.captain-workspace .team-member-entry {
+  padding: 0 4px 12px;
+  border-color: #edf0f5;
+}
+
+.captain-workspace .team-member-row {
+  gap: 14px;
+  padding: 16px 0 8px;
+}
+
+.captain-workspace .team-member-avatar {
+  width: 46px;
+  height: 46px;
+  flex-basis: 46px;
+  background: #fff0e8;
+  color: #c6400e;
+}
+
+.captain-workspace .team-member-name {
+  color: var(--captain-ink);
+  font-size: 15px;
+}
+
+.captain-workspace .team-member-name small {
+  margin-top: 4px;
+  color: #778398;
+  font-size: 12px;
+}
+
+.captain-workspace .team-request-actions {
+  flex-wrap: wrap;
+}
+
+.captain-workspace .team-request-actions .theme-btn,
+.captain-workspace .team-small-button,
+.captain-workspace .team-text-button {
+  min-height: 38px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.captain-workspace .team-text-button {
+  border-color: #e1e6ee;
+}
+
+.captain-workspace .team-empty-note {
+  padding: 18px;
+  border: 1px dashed #d9e0ea;
+  background: #f8f9fc;
+  color: var(--captain-muted);
+  font-size: 14px;
+}
+
+.captain-workspace .registration-status-note {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-left: 3px solid #8a9ab1;
+  border-radius: 0 8px 8px 0;
+  background: #f6f8fb;
+  color: #48566c;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.captain-workspace .registration-meta {
+  margin: 14px 0;
+  color: #788499;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.captain-workspace .registration-meta span {
+  margin: 0 5px;
+  color: #a4adba;
+}
+
+.captain-workspace .registration-card-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.captain-workspace .registration-card-actions > form {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+}
+
+.captain-workspace .registration-card-actions > a,
+.captain-workspace .registration-card-actions > form > button {
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  align-self: stretch;
+  padding: 10px 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.captain-workspace .registration-card-actions > a {
+  text-decoration: none;
+}
+
+.captain-workspace .registration-card-actions > a:hover {
+  color: #fff;
+}
+
+.captain-workspace .competition-heading .small {
+  margin: 0;
+  padding: 13px 15px;
+  border-left: 3px solid var(--captain-accent);
+  border-radius: 0 8px 8px 0;
+  background: #fff;
+  color: #4a5870;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.captain-workspace .registration-free-label {
+  display: inline-flex;
+  margin: 0 0 14px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: #effaf3;
+  color: #17663b!important;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.captain-workspace .badge {
+  height: fit-content;
+  padding: 7px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.captain-workspace .registration-payment-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.captain-workspace .tournament-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.captain-workspace .tournament-card-actions .theme-btn {
+  min-height: 44px;
+  padding: 9px 15px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.captain-workspace .tournament-request-button {
+  background: #18233d;
+}
+
+.captain-workspace .tournament-request-unavailable {
+  align-self: center;
+  color: #59667b;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.captain-workspace .competition-row {
+  margin-top: 12px;
+  padding: 14px;
+  border: 1px solid var(--captain-line);
+  border-radius: 10px;
+  background: #f9fafc;
+}
+
+.captain-workspace .payment-card {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: clamp(24px, 5vw, 42px);
+}
+
+.captain-workspace .payment-card h2 {
+  margin: 24px 0 6px;
+  font-size: 24px;
+}
+
+.captain-workspace .payment-card > p:not(.payment-amount) {
+  color: #536076;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.captain-workspace .payment-amount {
+  margin: 8px 0 18px;
+  color: var(--captain-ink);
+  font-size: clamp(34px, 6vw, 48px);
+  font-weight: 850;
+  letter-spacing: -.04em;
+}
+
+.captain-workspace .payment-demo-label,
+.captain-workspace .payment-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 8px;
+  background: #fff4e8;
+  color: #94400f;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.captain-workspace .payment-error {
+  margin-top: 14px;
+  color: #a52b25;
+  font-size: 14px;
+}
+
+.captain-workspace .payment-footnote {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--captain-line);
+  color: #6b778b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.captain-workspace .demo-payment-qr {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin: 22px 0;
+  padding: 20px;
+  border: 1px solid var(--captain-line);
+  border-radius: 12px;
+  background: #f9fafc;
+  color: #344158;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.captain-workspace .demo-payment-qr img {
+  width: min(250px, 100%);
+  height: auto;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.captain-workspace .profile-sidebar,
+.captain-workspace .profile-card {
+  overflow: hidden;
+  border: 1px solid var(--captain-line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 8px 26px rgba(27, 39, 61, .05);
+}
+
+.captain-workspace .profile-avatar-wrap {
+  padding: 28px 20px!important;
+  background:
+    radial-gradient(ellipse at 85% 0, rgba(255, 117, 70, .12), transparent 42%),
+    #fff;
+}
+
+.captain-workspace .profile-avatar-wrap h3 {
+  color: var(--captain-ink);
+  font-size: 19px;
+  overflow-wrap: anywhere;
+}
+
+.captain-workspace .profile-avatar-wrap .text-muted {
+  overflow-wrap: anywhere;
+}
+
+.captain-workspace .profile-role-badge {
+  display: inline-flex;
+  min-height: 30px;
+  align-items: center;
+  padding: 5px 11px;
+  border: 1px solid #f8d3c4;
+  border-radius: 999px;
+  background: #fff3ed;
+  color: #b63b0d;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.captain-workspace .profile-nav {
+  margin: 0;
+  padding: 12px;
+  border-top: 1px solid #edf0f5;
+  list-style: none;
+}
+
+.captain-workspace .profile-nav li {
+  margin: 3px 0;
+}
+
+.captain-workspace .profile-nav a {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  gap: 11px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  color: #4a5870;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+  transition: background-color .18s ease, color .18s ease;
+}
+
+.captain-workspace .profile-nav li.active a,
+.captain-workspace .profile-nav a:hover {
+  background: #fff2ec;
+  color: #bd3b0d;
+}
+
+.captain-workspace .profile-nav a i {
+  width: 18px;
+  color: inherit;
+  text-align: center;
+}
+
+.captain-workspace .profile-card-header {
+  padding: 19px 22px;
+  border-bottom: 1px solid #edf0f5;
+  background: #fafbfc;
+}
+
+.captain-workspace .profile-card-header h3 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.captain-workspace .profile-card-body {
+  padding: clamp(20px, 3vw, 28px);
+}
+
+.captain-workspace .profile-card .info-label {
+  color: #344158;
+  font-size: 13px;
+}
+
+.captain-workspace .profile-card .form-control {
+  min-height: 46px;
+  border-color: #d5dce7;
+  border-radius: 8px;
+  color: var(--captain-ink);
+  font-size: 14px;
+}
+
+.captain-workspace .notification-card {
+  margin-bottom: 13px;
+  padding: 19px 21px;
+  border: 1px solid var(--captain-line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(27, 39, 61, .045);
+}
+
+.captain-workspace .notification-card p {
+  margin-bottom: 8px;
+  color: #344158;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.captain-workspace .notification-card small {
+  color: #788499;
+  font-size: 12px;
+}
+
+.captain-workspace .notification-card a {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  margin-top: 10px;
+  color: #bd3b0d;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.captain-workspace .notification-unread {
+  border-color: #f2d4c7;
+  border-left: 4px solid var(--captain-accent);
+  background: #fffaf7;
+}
+
+@media (max-width: 767px) {
+  .captain-workspace.section-padding {
+    padding-top: 38px;
+    padding-bottom: 48px;
+  }
+
+  .captain-workspace .competition-heading,
+  .captain-workspace .team-page-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .captain-workspace .team-list-card {
+    gap: 14px;
+    padding: 18px;
+  }
+
+  .captain-workspace .team-list-logo {
+    width: 60px;
+    height: 60px;
+    flex-basis: 60px;
+  }
+
+  .captain-workspace .team-profile-banner {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .captain-workspace .team-profile-summary {
+    align-self: stretch;
+  }
+
+  .captain-workspace .team-member-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .captain-workspace .team-member-row > .d-flex,
+  .captain-workspace .team-member-row > .team-request-actions {
+    align-self: stretch;
+    flex-wrap: wrap;
+  }
+
+  .captain-workspace .team-request-actions form,
+  .captain-workspace .team-request-actions .theme-btn {
+    flex: 1 1 auto;
+  }
+
+  .captain-workspace .registration-payment-options > form,
+  .captain-workspace .registration-payment-options > button {
+    flex: 1 1 100%;
+  }
+}
+
+@media (max-width: 575px) {
+  .captain-workspace .registration-card-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .captain-workspace *,
+  .captain-workspace *::before,
+  .captain-workspace *::after {
+    scroll-behavior: auto!important;
+    transition-duration: .01ms!important;
+  }
+}

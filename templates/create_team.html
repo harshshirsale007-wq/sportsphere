@@ -1,0 +1,38 @@
+{% extends layout_template %}
+{% load static %}
+{% block title %}Create a Team{% endblock %}
+{% block content %}
+<section class="inner-page-hero">
+    <div class="container">
+        <a class="inner-page-back-link" href="{% url 'teams' %}"><i class="fa-solid fa-arrow-left"></i> Back to teams</a>
+        <div class="inner-page-hero-content">
+            <div>
+                <span class="inner-page-kicker">Team management</span>
+                <h1>Create your team</h1>
+                <p>Build a squad for any sport supported by Sportsphere.</p>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="section-padding competition-page captain-workspace">
+    <div class="container">
+        {% if messages %}{% for message in messages %}<div class="alert alert-danger" role="status" data-site-flash>{{ message }}</div>{% endfor %}{% endif %}
+        <div class="competition-card">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+                <div class="row g-3">
+                    <div class="col-md-6"><label for="{{ form.name.id_for_label }}">Team name</label>{{ form.name }}{{ form.name.errors }}</div>
+                    <div class="col-md-6"><label for="{{ form.sport.id_for_label }}">Sport</label>{{ form.sport }}{{ form.sport.errors }}</div>
+                    <div class="col-md-6"><label for="{{ form.location.id_for_label }}">Location</label>{{ form.location }}{{ form.location.errors }}</div>
+                    <div class="col-md-6"><label for="{{ form.coach_name.id_for_label }}">Coach</label>{{ form.coach_name }}{{ form.coach_name.errors }}</div>
+                    <div class="col-12"><label for="{{ form.description.id_for_label }}">Team description</label>{{ form.description }}{{ form.description.errors }}</div>
+                    <div class="col-md-6"><label for="{{ form.logo.id_for_label }}">Team logo</label>{{ form.logo }}{{ form.logo.errors }}</div>
+                </div>
+                <button class="theme-btn mt-3" type="submit">Create team</button>
+            </form>
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block extra_css %}<style>.competition-page{background:#f7f8fa;min-height:60vh}.competition-heading{margin-bottom:24px}.competition-card{background:#fff;border-radius:16px;padding:24px}.competition-card label{display:block;font-weight:600;margin-bottom:6px}.competition-card input,.competition-card select,.competition-card textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid #ddd;border-radius:8px}</style>{% endblock %}

@@ -1,0 +1,120 @@
+<section class="cricket-scoreboard" id="public-cricket-scoreboard"
+    data-score-url="{% url 'match_score_api' match.id %}"
+    data-home-team-id="{{ match.home_team_id }}"
+    data-away-team-id="{{ match.away_team_id }}"
+    data-home-team-name="{{ match.home_team.name }}"
+    data-away-team-name="{{ match.away_team.name }}">
+    <header class="cricket-scoreboard-header">
+        <div>
+            <span class="cricket-scoreboard-eyebrow">{{ match.tournament.name }}{% if match.round_name %} · {{ match.round_name }}{% endif %}</span>
+            <h2>Match scoreboard</h2>
+        </div>
+        <span class="cricket-live-status status-{{ match.status }}" id="public-match-status">{{ match.get_status_display }}</span>
+    </header>
+    <div class="cricket-scoreboard-teams" id="public-scoreboard-teams">
+        <article class="cricket-scoreboard-team" id="public-home-team-card">
+            <span class="cricket-team-innings" id="public-home-innings" {% if not home_innings_number %}hidden{% endif %}>{% if home_innings_number == 1 %}1st Innings{% elif home_innings_number == 2 %}2nd Innings{% endif %}</span>
+            <span class="cricket-team-role {% if home_team_role == 'Batting team' %}is-batting{% elif home_team_role == 'Bowling team' %}is-bowling{% endif %}" id="public-home-team-role" {% if not home_team_role %}hidden{% endif %}>{{ home_team_role }}</span>
+            {% if match.home_team.logo %}<img class="cricket-team-logo" src="{{ match.home_team.logo.url }}" alt="{{ match.home_team.name }} logo">{% else %}<span class="cricket-team-mark">{{ match.home_team.name|slice:":2"|upper }}</span>{% endif %}
+            <h3>{{ match.home_team.name }}</h3>
+            <strong class="cricket-team-total" id="public-home-score">{{ home_score_display }}</strong>
+            <div class="cricket-team-figures"><span id="public-home-overs">{% if home_cricket_statistics.overs %}{{ home_cricket_statistics.overs }} overs{% else %}Overs —{% endif %}</span><span>CRR <b id="public-home-run-rate">{{ home_cricket_statistics.run_rate|default:"—" }}</b></span><span id="public-home-required-run-rate" hidden>RRR <b id="public-home-required-run-rate-value"></b></span><span>Extras <b id="public-home-extras">{{ home_cricket_statistics.extras|default:"0" }}</b></span></div>
+        </article>
+        <div class="cricket-scoreboard-center" id="public-scoreboard-center">
+            <span>VS</span>
+            <span class="cricket-live-status {% if match.status == 'live' %}status-live{% elif match.winner %}status-winner{% endif %} cricket-scoreboard-live-indicator" id="public-match-live-indicator" data-match-winner="{% if match.winner %}true{% else %}false{% endif %}" {% if match.status != "live" and not match.winner %}hidden{% endif %}>{% if match.status == "live" %}LIVE{% elif match.winner %}Winner: {{ match.winner.name }}{% endif %}</span>
+            <small id="public-innings-summary" {% if match.status == "completed" %}hidden{% endif %}>{% if batting_team_name %}{{ batting_team_name }} batting · {{ bowling_team_name }} bowling{% else %}Lineup not set yet{% endif %}</small>
+        </div>
+        <article class="cricket-scoreboard-team" id="public-away-team-card">
+            <span class="cricket-team-innings" id="public-away-innings" {% if not away_innings_number %}hidden{% endif %}>{% if away_innings_number == 1 %}1st Innings{% elif away_innings_number == 2 %}2nd Innings{% endif %}</span>
+            <span class="cricket-team-role {% if away_team_role == 'Batting team' %}is-batting{% elif away_team_role == 'Bowling team' %}is-bowling{% endif %}" id="public-away-team-role" {% if not away_team_role %}hidden{% endif %}>{{ away_team_role }}</span>
+            {% if match.away_team.logo %}<img class="cricket-team-logo" src="{{ match.away_team.logo.url }}" alt="{{ match.away_team.name }} logo">{% else %}<span class="cricket-team-mark">{{ match.away_team.name|slice:":2"|upper }}</span>{% endif %}
+            <h3>{{ match.away_team.name }}</h3>
+            <strong class="cricket-team-total" id="public-away-score">{{ away_score_display }}</strong>
+            <div class="cricket-team-figures"><span id="public-away-overs">{% if away_cricket_statistics.overs %}{{ away_cricket_statistics.overs }} overs{% else %}Overs —{% endif %}</span><span>CRR <b id="public-away-run-rate">{{ away_cricket_statistics.run_rate|default:"—" }}</b></span><span id="public-away-required-run-rate" hidden>RRR <b id="public-away-required-run-rate-value"></b></span><span>Extras <b id="public-away-extras">{{ away_cricket_statistics.extras|default:"0" }}</b></span></div>
+        </article>
+    </div>
+    <section class="cricket-over-tracker" id="public-over-tracker" aria-live="polite" {% if match.status == "completed" %}hidden{% endif %}>
+        <header class="cricket-over-tracker-header">
+            <h3>Recent deliveries</h3>
+            <strong id="public-over-progress">Over {{ current_over_number }} · {{ over_ball_count }}/6 balls</strong>
+        </header>
+        <p class="cricket-innings-details" id="public-innings-details">
+            {% if cricket_state.innings_number %}Innings {{ cricket_state.innings_number }} of 2 · {{ cricket_state.overs_limit|default:"20" }} overs · {{ batting_stats.wickets|default:"0" }}/{{ cricket_state.max_wickets|default:"10" }} wickets{% else %}Two innings · set the batting lineup to begin{% endif %}
+            {% if cricket_state.target %} · Target {{ cricket_state.target }}{% endif %}
+            {% if cricket_state.innings_complete %} · Innings complete{% endif %}
+        </p>
+        <div class="cricket-over-balls" id="public-over-balls">
+            {% for ball in delivery_slots %}
+                <span class="cricket-over-ball is-complete" aria-label="Recent delivery: {{ ball }}">{{ ball }}</span>
+            {% endfor %}
+        </div>
+        <p class="cricket-over-pending" id="public-over-pending">{% if over_pending_count %}{{ over_pending_count }} balls pending in this over{% else %}Over complete{% endif %}</p>
+        <div class="cricket-over-extras" id="public-over-extras" {% if not current_over_extras %}hidden{% endif %}>
+            <span>Extras:</span>{% for extra in current_over_extras %}<b>{{ extra }}</b>{% endfor %}
+        </div>
+    </section>
+    {% if show_scoring_controls and match.status != "completed" %}
+        {% include "scoring/_cricket_score_form.html" %}
+    {% endif %}
+    <div class="cricket-scoreboard-players" id="public-scoreboard-players" {% if match.status == "completed" %}hidden{% endif %}>
+        <div class="cricket-scoreboard-players-heading"><span>At the crease</span><span>Bowling</span></div>
+        <div class="cricket-scoreboard-player-columns">
+            <div class="cricket-scoreboard-batters">
+                <p><strong id="public-striker-name">{% if striker %}{{ striker.full_name }}{% else %}—{% endif %}</strong><span id="public-striker-figures">{% if striker %}{{ striker_stats.runs|default:"0" }} ({{ striker_stats.balls|default:"0" }}) · 4s {{ striker_stats.fours|default:"0" }} · 6s {{ striker_stats.sixes|default:"0" }}{% endif %}{% if striker_stats.out %} · out{% endif %}</span></p>
+                <p><strong id="public-non-striker-name">{% if non_striker %}{{ non_striker.full_name }}{% else %}—{% endif %}</strong><span id="public-non-striker-figures">{% if non_striker %}{{ non_striker_stats.runs|default:"0" }} ({{ non_striker_stats.balls|default:"0" }}) · 4s {{ non_striker_stats.fours|default:"0" }} · 6s {{ non_striker_stats.sixes|default:"0" }}{% endif %}{% if non_striker_stats.out %} · out{% endif %}</span></p>
+            </div>
+            <p class="cricket-scoreboard-bowler"><strong id="public-bowler-name">{% if current_bowler %}{{ current_bowler.full_name }}{% else %}Bowler not selected{% endif %}</strong><span id="public-bowler-figures">{% if current_bowler %}{{ bowler_overs }} overs · {{ bowler_stats.wickets|default:"0" }} wickets · {{ bowler_stats.runs_conceded|default:"0" }} runs · Econ {{ bowler_economy }}{% endif %}</span></p>
+        </div>
+    </div>
+    <footer class="cricket-scoreboard-footer">
+        <span>{{ match.venue|default:"Venue TBA" }} · {{ match.scheduled_at|date:"M d, Y H:i" }}</span>
+        {% if match.result_summary %}<strong>{{ match.result_summary }}</strong>{% endif %}
+    </footer>
+    <details class="cricket-full-scorecard" id="public-full-scorecard" {% if match.status == "completed" %}open{% endif %}>
+        <summary>Full scorecard</summary>
+        <div class="cricket-full-scorecard-grid">
+            {% for innings in innings_scoreboards %}
+                <section class="cricket-innings-scorecard" id="public-innings-scorecard-{{ innings.number }}">
+                    <header class="cricket-innings-scorecard-header">
+                        <div>
+                            <h3>{{ innings.ordinal }} Innings · <span id="public-innings-{{ innings.number }}-team">{{ innings.team_name }}</span></h3>
+                            <small id="public-innings-{{ innings.number }}-state">{% if innings.is_complete %}Completed{% elif innings.is_started %}In progress{% else %}Not started{% endif %}</small>
+                        </div>
+                        <strong id="public-innings-{{ innings.number }}-total">{{ innings.score_display }}</strong>
+                    </header>
+                    <p class="cricket-innings-scorecard-figures">
+                        Overs <b id="public-innings-{{ innings.number }}-overs">{{ innings.overs }}</b>
+                        · Wickets <b id="public-innings-{{ innings.number }}-wickets">{{ innings.wickets }}</b>
+                        · Extras <b id="public-innings-{{ innings.number }}-extras">{{ innings.extras }}</b>
+                        · Run rate <b id="public-innings-{{ innings.number }}-run-rate">{{ innings.run_rate }}</b>
+                    </p>
+                    <div class="cricket-innings-scorecard-tables">
+                        <section>
+                            <h4>Batting</h4>
+                            <div class="cricket-scorecard-table-wrap">
+                                <table>
+                                    <thead>
+                                        <tr><th>Batter</th><th class="numeric">R</th><th class="numeric">B</th><th class="numeric">4s</th><th class="numeric">6s</th><th class="numeric">SR</th><th>Status</th></tr>
+                                    </thead>
+                                    <tbody id="public-batting-scorecard-{{ innings.number }}"></tbody>
+                                </table>
+                            </div>
+                        </section>
+                        <section>
+                            <h4>Bowling</h4>
+                            <div class="cricket-scorecard-table-wrap">
+                                <table>
+                                    <thead>
+                                        <tr><th>Bowler</th><th class="numeric">O</th><th class="numeric">R</th><th class="numeric">W</th><th class="numeric">Econ</th></tr>
+                                    </thead>
+                                    <tbody id="public-bowling-scorecard-{{ innings.number }}"></tbody>
+                                </table>
+                            </div>
+                        </section>
+                    </div>
+                </section>
+            {% endfor %}
+        </div>
+    </details>
+</section>

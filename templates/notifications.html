@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="breadcrumb-section bg-cover"><div class="container"><div class="breadcrumb-content text-center"><h1 class="breadcrumb-title">Notifications</h1></div></div></section>
+<section class="section-padding{% if profile.role == 'captain' %} captain-workspace{% endif %}"><div class="container">
+    {% if messages %}{% for message in messages %}<div class="alert alert-success" data-site-flash>{{ message }}</div>{% endfor %}{% endif %}
+    <div class="d-flex justify-content-between align-items-center mb-3"><h2>Your updates</h2><form method="post">{% csrf_token %}<button class="theme-btn" type="submit">Mark all read</button></form></div>
+    {% for notification in notifications %}<article class="notification-card {% if not notification.is_read %}notification-unread{% endif %}"><p>{{ notification.message }}</p><small>{{ notification.created_at|date:"M d, Y H:i" }}</small>{% if notification.url %}<a href="{{ notification.url }}">Open</a>{% endif %}</article>{% empty %}<div class="notification-card">You're all caught up. No notifications yet.</div>{% endfor %}
+</div></section>
+{% endblock %}
+{% block extra_css %}<style>.notification-card{padding:18px 20px;margin-bottom:12px;border-radius:12px;background:#fff;box-shadow:0 4px 16px rgba(0,0,0,.05)}.notification-card p{margin-bottom:6px}.notification-card small{display:block;color:#777}.notification-card a{display:inline-block;margin-top:8px}.notification-unread{border-left:4px solid #ff4c00;background:#fff8f4}</style>{% endblock %}

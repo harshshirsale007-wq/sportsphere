@@ -1,0 +1,236 @@
+  <!DOCTYPE html>
+  <html lang="en">
+  <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>OTP Verification</title>
+    <style> 
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+          
+          body {
+              font-family: 'Poppins', sans-serif;
+              display: flex;
+              justify-content: center;
+              align-items: center;
+              height: 100vh;
+              margin: 0;
+              background-color: #121212;
+              color: #e0e0e0;
+              background-image: 
+                  radial-gradient(circle at 25% 25%, rgba(166, 86, 246, 0.1) 2%, transparent 0%),
+                  radial-gradient(circle at 75% 75%, rgba(102, 101, 241, 0.1) 2%, transparent 0%);
+              background-size: 60px 60px;
+          }
+          .container {
+              background-color: rgba(30, 30, 30, 0.8);
+              padding: 3rem;
+              border-radius: 16px;
+              box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+              text-align: center;
+              backdrop-filter: blur(10px);
+              border: 1px solid rgba(255, 255, 255, 0.1);
+              max-width: 400px;
+              width: 100%;
+          }
+          h1 {
+              margin-bottom: 1.5rem;
+              color: #ffffff;
+              font-weight: 600;
+              font-size: 2rem;
+          }
+          p {
+              margin-bottom: 2rem;
+              color: #b0b0b0;
+              font-weight: 300;
+          }
+          .otp-input {
+              display: flex;
+              justify-content: center;
+              margin-bottom: 2rem;
+          }
+          .otp-input input {
+              width: 50px;
+              height: 50px;
+              margin: 0 8px;
+              text-align: center;
+              font-size: 1.5rem;
+              border: 2px solid #6665F1;
+              border-radius: 12px;
+              background-color: rgba(42, 42, 42, 0.8);
+              color: #ffffff;
+              transition: all 0.3s ease;
+          }
+          .otp-input input:focus {
+              border-color: #A556F6;
+              box-shadow: 0 0 0 2px rgba(166, 86, 246, 0.3);
+              outline: none;
+          }
+          .otp-input input::-webkit-outer-spin-button,
+          .otp-input input::-webkit-inner-spin-button {
+              -webkit-appearance: none;
+              margin: 0;
+          }
+          .otp-input input[type=number] {
+              -moz-appearance: textfield;
+          }
+          button {
+              background: linear-gradient(135deg, #6665F1, #A556F6);
+              color: white;
+              border: 2px solid #6665F1;
+              padding: 12px 24px;
+              font-size: 1rem;
+              border-radius: 8px;
+              cursor: pointer;
+              margin: 5px;
+              transition: all 0.3s ease;
+              font-weight: 500;
+              letter-spacing: 0.5px;
+          }
+          button:hover {
+              background: linear-gradient(135deg, #A556F6, #6665F1);
+              transform: translateY(-2px);
+              box-shadow: 0 4px 8px rgba(166, 86, 246, 0.3);
+          }
+          button:disabled {
+              background: #cccccc;
+              border-color: #999999;
+              color: #666666;
+              cursor: not-allowed;
+              transform: none;
+              box-shadow: none;
+          }
+          #timer {
+              font-size: 1rem;
+              color: #A556F6;
+              font-weight: 500;
+              margin-left: 10px;
+          }
+          @keyframes pulse {
+              0% { opacity: 1; }
+              50% { opacity: 0.5; }
+              100% { opacity: 1; }
+          }
+          .expired {
+              animation: pulse 2s infinite;
+              color: #ff4444;
+          }
+          .resend-text {
+              margin-top: 1rem;
+              font-size: 0.9rem;
+              color: #b0b0b0;
+          }
+          .resend-link {
+              color: #6665F1;
+              text-decoration: none;
+              cursor: pointer;
+              transition: color 0.3s ease;
+              background: none;
+              border: 0;
+              padding: 0;
+              font: inherit;
+          }
+          .resend-link:hover {
+              color: #A556F6;
+              text-decoration: underline;
+          }
+          #email {
+              color: #A556F6;
+              font-weight: 500;
+          }
+    </style>
+  </head>
+  <body>
+      <div class="container">
+          <h1>OTP Verification</h1>
+          <p>Enter the 6-digit code sent to <span id="email">{{ email }}</span></p>
+
+          {% if messages %}
+              <div role="alert" data-site-flash>
+                  {% for message in messages %}
+                      <p>{{ message }}</p>
+                  {% endfor %}
+              </div>
+          {% endif %}
+
+          <form method="post" id="verify-form">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="verify">
+              <input type="hidden" name="otp" id="otp-value">
+              <div class="otp-input">
+                  <input type="text" inputmode="numeric" pattern="[0-9]" maxlength="1" aria-label="Digit 1" required autofocus>
+                  <input type="text" inputmode="numeric" pattern="[0-9]" maxlength="1" aria-label="Digit 2" required>
+                  <input type="text" inputmode="numeric" pattern="[0-9]" maxlength="1" aria-label="Digit 3" required>
+                  <input type="text" inputmode="numeric" pattern="[0-9]" maxlength="1" aria-label="Digit 4" required>
+                  <input type="text" inputmode="numeric" pattern="[0-9]" maxlength="1" aria-label="Digit 5" required>
+                  <input type="text" inputmode="numeric" pattern="[0-9]" maxlength="1" aria-label="Digit 6" required>
+              </div>
+              <button type="submit" id="verify-button">Verify</button>
+          </form>
+
+          <div class="resend-text">
+              Didn't receive the code?
+              <form method="post" style="display: inline;">
+                  {% csrf_token %}
+                  <button type="submit" name="action" value="resend" class="resend-link">Resend Code</button>
+              </form>
+              <span id="timer"></span>
+          </div>
+      </div>
+      <script>
+          const inputs = document.querySelectorAll('.otp-input input');
+          const timerDisplay = document.getElementById('timer');
+          const otpValue = document.getElementById('otp-value');
+          const verifyForm = document.getElementById('verify-form');
+          let timeLeft = Number("{{ otp_remaining|default:0 }}");
+
+          inputs.forEach((input, index) => {
+              input.addEventListener('input', () => {
+                  input.value = input.value.replace(/\D/g, '').slice(-1);
+                  if (input.value && index < inputs.length - 1) {
+                      inputs[index + 1].focus();
+                  }
+              });
+
+              input.addEventListener('keydown', (event) => {
+                  if (event.key === 'Backspace' && !input.value && index > 0) {
+                      inputs[index - 1].focus();
+                  }
+              });
+
+              input.addEventListener('paste', (event) => {
+                  const pastedDigits = event.clipboardData.getData('text').replace(/\D/g, '').slice(0, inputs.length);
+                  if (!pastedDigits) return;
+                  event.preventDefault();
+                  pastedDigits.split('').forEach((digit, digitIndex) => {
+                      inputs[digitIndex].value = digit;
+                  });
+                  inputs[Math.min(pastedDigits.length, inputs.length) - 1].focus();
+              });
+          });
+
+          verifyForm.addEventListener('submit', (event) => {
+              otpValue.value = Array.from(inputs, (input) => input.value).join('');
+              if (otpValue.value.length !== inputs.length || timeLeft <= 0) {
+                  event.preventDefault();
+                  timerDisplay.textContent = timeLeft <= 0 ? 'Code expired' : 'Enter all 6 digits';
+                  timerDisplay.classList.add('expired');
+              }
+          });
+
+          function updateTimer() {
+              if (timeLeft <= 0) {
+                  timerDisplay.textContent = 'Code expired';
+                  timerDisplay.classList.add('expired');
+                  inputs.forEach((input) => input.disabled = true);
+                  document.getElementById('verify-button').disabled = true;
+                  return;
+              }
+              timerDisplay.textContent = `(${timeLeft}s)`;
+              timeLeft -= 1;
+              window.setTimeout(updateTimer, 1000);
+          }
+
+          updateTimer();
+      </script>
+  </body>
+  </html>

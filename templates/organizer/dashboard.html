@@ -1,0 +1,263 @@
+{% extends "organizer/base.html" %}
+{% block title %}Tournament Dashboard{% endblock %}
+{% block content %}
+<div class="organizer-dashboard organizer-overview">
+    <section class="organizer-hero">
+        <div class="organizer-hero-copy">
+            <span class="organizer-eyebrow">Organizer workspace · {{ profile.get_organizer_tournament_type_display }}</span>
+            <h1>Set the season in motion.</h1>
+            <p>Your events, entries, fixtures, and results in one place.</p>
+        </div>
+        <img class="organizer-hero-athlete" src="/static/img/home-1/hero1.png" alt="" aria-hidden="true">
+        <button class="organizer-hero-action" type="button" data-open-create>
+            <i class="fas fa-plus" aria-hidden="true"></i> New tournament
+        </button>
+    </section>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="organizer-alert organizer-alert-{{ message.tags }}" role="status" data-site-flash>{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <section class="organizer-workspace mb-4" aria-labelledby="registration-requests-title" id="team-registration-requests">
+        <div class="organizer-workspace-heading">
+            <div>
+                <h2 id="registration-requests-title">Team registration requests <span class="status-label status-pending">{{ registration_counts.pending }} pending</span></h2>
+                <p>This is your request inbox. New requests appear here after captains submit teams from a tournament page. Accept or reject pending teams; paid entry is collected from the captain after acceptance.</p>
+            </div>
+            <a class="organizer-manage-link" href="{% url 'organizer_registrations' %}">View all {{ registration_counts.total }} requests <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        {% for registration in pending_registrations %}
+            <article class="organizer-detail-card mb-3">
+                <header class="organizer-detail-card-heading">
+                    <div>
+                        <h2>{{ registration.team.name }} <span class="status-label status-pending">Request pending</span></h2>
+                        <p>{{ registration.tournament.name }} · {{ registration.team.get_sport_display }} · Captain {{ registration.team.captain.full_name }}</p>
+                    </div>
+                    <a class="organizer-manage-link" href="{% url 'team_detail' registration.team.id %}">View team <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                </header>
+                <div class="organizer-detail-card-body">
+                    {% if registration.tournament.registration_fee > 0 %}
+                        <p>Entry fee after approval: ₹{{ registration.tournament.registration_fee }} INR</p>
+                    {% else %}
+                        <p>Free tournament entry</p>
+                    {% endif %}
+                    <div class="organizer-detail-registration-actions">
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="registration_action" value="approve">
+                            <input type="hidden" name="registration_id" value="{{ registration.id }}">
+                            <button class="organizer-detail-button organizer-detail-button-approve" type="submit">Accept team</button>
+                        </form>
+                        <form method="post" data-confirm="Reject this team request?">
+                            {% csrf_token %}
+                            <input type="hidden" name="registration_action" value="reject">
+                            <input type="hidden" name="registration_id" value="{{ registration.id }}">
+                            <button class="organizer-detail-button organizer-detail-button-reject" type="submit">Reject team</button>
+                        </form>
+                    </div>
+                </div>
+            </article>
+        {% empty %}
+            <div class="organizer-detail-empty-inline px-3 py-3"><i class="fas fa-inbox" aria-hidden="true"></i><span>There are no pending requests to accept or reject. See <strong>All other requests</strong> below for registrations already accepted, rejected, or withdrawn. New requests appear here after a captain submits a team.</span></div>
+        {% endfor %}
+
+        <div class="organizer-workspace-heading">
+            <div><h2>All other requests <span class="status-label">{{ registration_counts.reviewed }} reviewed</span></h2><p>Every accepted, rejected, withdrawn, or refunded registration for your tournaments is listed here.</p></div>
+        </div>
+        {% for registration in reviewed_registrations %}
+            <article class="organizer-detail-card mb-3">
+                <header class="organizer-detail-card-heading">
+                    <div>
+                        <h2>{{ registration.team.name }} <span class="status-label status-{{ registration.status }}">{{ registration.get_status_display }}</span></h2>
+                        <p>{{ registration.tournament.name }} · {{ registration.team.get_sport_display }} · Captain {{ registration.team.captain.full_name }}</p>
+                    </div>
+                    <a class="organizer-manage-link" href="{% url 'team_detail' registration.team.id %}">View team <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                </header>
+                <div class="organizer-detail-card-body">
+                    <p>Submitted {{ registration.registered_at|date:"M d, Y H:i" }} ·
+                        {% if registration.payment_status == "refunded" %}Payment refunded
+                        {% elif registration.tournament.registration_fee <= 0 %}No payment required
+                        {% elif registration.payment_status == "paid" %}{% for payment in registration.payment_attempts.all %}{% if payment.status == "paid" %}{% if payment.provider_order_id|slice:":11" == "demo_order_" %}Demo payment (no money transferred){% else %}Payment received{% endif %}{% endif %}{% endfor %}
+                        {% elif registration.status == "approved" %}Payment due from captain
+                        {% else %}Payment not due{% endif %}
+                    </p>
+                </div>
+            </article>
+        {% empty %}
+            <div class="organizer-detail-empty-inline px-3 py-3"><i class="fas fa-clock-rotate-left" aria-hidden="true"></i><span>Reviewed requests will appear here after you accept or reject a team.</span></div>
+        {% endfor %}
+    </section>
+
+    <section class="organizer-workspace mb-4" aria-labelledby="captain-withdrawal-requests">
+        <div class="organizer-workspace-heading">
+            <div>
+                <h2 id="captain-withdrawal-requests">Captain withdrawal requests <span class="status-label status-pending">{{ registration_counts.withdrawal_requests }} waiting</span></h2>
+                <p>Review these requests and process any eligible entry-fee refund.</p>
+            </div>
+            <a class="organizer-manage-link" href="{% url 'organizer_registrations' %}#withdrawal-requests">Review requests <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+        {% for registration in withdrawal_requests %}
+            <article class="organizer-detail-card mb-3">
+                <header class="organizer-detail-card-heading">
+                    <div>
+                        <h2>{{ registration.team.name }} <span class="status-label status-pending">Withdrawal requested</span></h2>
+                        <p>{{ registration.tournament.name }} · Captain {{ registration.team.captain.full_name }}</p>
+                    </div>
+                    <a class="organizer-manage-link" href="{% url 'organizer_registrations' %}#withdrawal-requests">Review refund <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                </header>
+                <div class="organizer-detail-card-body">
+                    {% if registration.payment_status == "paid" %}
+                        <p>Paid entry fee: ₹{{ registration.tournament.registration_fee }} INR · Refund decision required</p>
+                    {% else %}
+                        <p>No paid entry fee to refund.</p>
+                    {% endif %}
+                </div>
+            </article>
+        {% empty %}
+            <div class="organizer-detail-empty-inline px-3 py-3"><i class="fas fa-check-circle" aria-hidden="true"></i><span>No captain withdrawal requests are waiting for review.</span></div>
+        {% endfor %}
+    </section>
+
+    <div class="organizer-metrics" aria-label="Tournament summary">
+        <div class="organizer-metric" style="--metric-accent:#fe5900;--metric-tint:#fff0e8">
+            <span class="organizer-metric-icon"><i class="fas fa-trophy" aria-hidden="true"></i></span>
+            <span class="organizer-metric-copy"><span>My tournaments</span><strong>{{ tournaments|length }}</strong></span>
+        </div>
+        <div class="organizer-metric" style="--metric-accent:#19875a;--metric-tint:#e8f6ee">
+            <span class="organizer-metric-icon"><i class="fas fa-user-clock" aria-hidden="true"></i></span>
+            <span class="organizer-metric-copy"><span>Pending registrations</span><strong>{{ pending_registration_count }}</strong></span>
+        </div>
+        <div class="organizer-metric" style="--metric-accent:#2672b8;--metric-tint:#e9f2ff">
+            <span class="organizer-metric-icon"><i class="fas fa-calendar-check" aria-hidden="true"></i></span>
+            <span class="organizer-metric-copy"><span>Scheduled matches</span><strong>{{ total_matches }}</strong></span>
+        </div>
+    </div>
+
+    <details class="organizer-create-details" id="new-tournament" {% if form.errors %}open{% endif %}>
+        <summary>
+            <span class="organizer-create-summary-copy">Create a tournament<small>Choose the sports, dates, and competition format.</small></span>
+            <span class="organizer-account-type"><i class="fas fa-shield-halved" aria-hidden="true"></i>{{ profile.get_organizer_tournament_type_display }}</span>
+        </summary>
+        <div class="organizer-create-body">
+        <form method="post" class="organizer-form" data-tournament-form data-sport-mode="{{ profile.organizer_tournament_type }}">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="organizer-alert organizer-alert-error">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="row">
+                <div class="col-lg-6 form-group"><label for="{{ form.name.id_for_label }}">Tournament name</label>{{ form.name }}{{ form.name.errors }}</div>
+                <div class="col-lg-6 form-group"><label for="{{ form.registration_status.id_for_label }}">Registration status</label>{{ form.registration_status }}{{ form.registration_status.errors }}</div>
+                <div class="col-lg-6 form-group">
+                    <label>Sports</label>
+                    <div class="sports-grid">
+                        {% for choice in form.sports %}<label class="sport-choice">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>{% endfor %}
+                    </div>
+                    {{ form.sports.errors }}
+                </div>
+                <div class="col-md-4 form-group"><label for="{{ form.start_date.id_for_label }}">Start date</label>{{ form.start_date }}{{ form.start_date.errors }}</div>
+                <div class="col-md-4 form-group"><label for="{{ form.end_date.id_for_label }}">End date</label>{{ form.end_date }}{{ form.end_date.errors }}</div>
+                <div class="col-md-4 form-group"><label for="{{ form.registration_deadline.id_for_label }}">Registration deadline</label>{{ form.registration_deadline }}{{ form.registration_deadline.errors }}</div>
+                <div class="col-md-4 form-group"><label for="{{ form.venue_name.id_for_label }}">Primary venue</label>{{ form.venue_name }}{{ form.venue_name.errors }}</div>
+                <div class="col-md-4 form-group"><label for="{{ form.venue_location.id_for_label }}">Venue location</label>{{ form.venue_location }}{{ form.venue_location.errors }}</div>
+                <div class="col-md-4 form-group"><label for="{{ form.format.id_for_label }}">Competition format</label>{{ form.format }}{{ form.format.errors }}</div>
+                <div class="col-md-4 form-group"><label for="{{ form.registration_fee.id_for_label }}">Entry fee</label>{{ form.registration_fee }}{{ form.registration_fee.errors }}</div>
+                <div class="col-md-8 form-group"><label for="{{ form.rules.id_for_label }}">Rules and details</label>{{ form.rules }}{{ form.rules.errors }}</div>
+                <div class="col-12 form-group"><label for="{{ form.description.id_for_label }}">Tournament description</label>{{ form.description }}{{ form.description.errors }}</div>
+                {% include "organizer/_sport_settings_fields.html" %}
+            </div>
+            <button class="organizer-form-submit" type="submit"><i class="fas fa-plus" aria-hidden="true"></i> Create tournament</button>
+        </form>
+        </div>
+    </details>
+
+    <section class="organizer-workspace" aria-labelledby="organizer-tournaments-title">
+        <div class="organizer-workspace-heading">
+            <div><h2 id="organizer-tournaments-title">Your tournaments</h2><p>Review entries, schedules, and event status.</p></div>
+            <div class="organizer-workspace-tools">
+                <input class="organizer-search" type="search" placeholder="Search tournaments" aria-label="Search tournaments" data-tournament-search>
+            </div>
+        </div>
+        <div class="organizer-filters" role="group" aria-label="Filter tournaments by status">
+            <button class="organizer-filter is-active" type="button" data-status-filter="all" aria-pressed="true">All</button>
+            <button class="organizer-filter" type="button" data-status-filter="registration" aria-pressed="false">Registration</button>
+            <button class="organizer-filter" type="button" data-status-filter="in_progress" aria-pressed="false">In progress</button>
+            <button class="organizer-filter" type="button" data-status-filter="completed" aria-pressed="false">Completed</button>
+            <button class="organizer-filter" type="button" data-status-filter="cancelled" aria-pressed="false">Cancelled</button>
+        </div>
+        <div class="organizer-table-scroll">
+            <table class="table organizer-table">
+                <thead><tr><th>Tournament</th><th>Sports</th><th>Schedule</th><th>Status</th><th>Teams</th><th>Pending</th><th></th></tr></thead>
+                <tbody>
+                    {% for tournament in tournaments %}
+                        <tr data-tournament-row data-status="{{ tournament.status }}" data-name="{{ tournament.name|lower }}">
+                            <td><span class="organizer-event-name">{{ tournament.name }}</span><span class="organizer-event-subtitle">{{ tournament.get_format_display }}</span></td>
+                            <td><span class="organizer-sport-list">{{ tournament.sports_display }}</span></td>
+                            <td>{{ tournament.start_date|date:"M d, Y" }}<br><small>to {{ tournament.end_date|date:"M d, Y" }}</small></td>
+                            <td><span class="status-label status-{{ tournament.effective_registration_status }}">{{ tournament.effective_registration_status_display }}</span><br><small>{{ tournament.get_status_display }}</small></td>
+                            <td>
+                                <div class="organizer-team-capacity-list">
+                                    {% for capacity in tournament.sport_team_capacity_rows %}
+                                        <div class="organizer-team-capacity">
+                                            <span>{{ capacity.label }}</span>
+                                            <strong>{{ capacity.approved }} <small>/ {{ capacity.limit }}</small></strong>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            </td>
+                            <td>{{ tournament.pending_registration_count }}</td>
+                            <td><a class="organizer-manage-link" href="{% url 'tournament_detail' tournament.id %}">Manage <i class="fas fa-arrow-right" aria-hidden="true"></i></a><br><a href="{% url 'edit_tournament' tournament.id %}">Edit</a></td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="7" class="organizer-empty"><i class="fas fa-trophy" aria-hidden="true"></i><strong>No tournaments yet</strong><span>Create your first event to start accepting teams.</span></td></tr>
+                    {% endfor %}
+                    <tr class="organizer-no-results" data-no-results hidden><td colspan="7" class="organizer-empty">No tournaments match these filters.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+    <p class="mt-3"><a class="organizer-manage-link" href="{% url 'organizer_registrations' %}">Review all registrations <i class="fas fa-arrow-right" aria-hidden="true"></i></a></p>
+</div>
+<script>
+    (() => {
+        const createDetails = document.getElementById("new-tournament");
+        const createButton = document.querySelector("[data-open-create]");
+        const searchField = document.querySelector("[data-tournament-search]");
+        const filterButtons = [...document.querySelectorAll("[data-status-filter]")];
+        const tournamentRows = [...document.querySelectorAll("[data-tournament-row]")];
+        const noResultsRow = document.querySelector("[data-no-results]");
+        let activeStatus = "all";
+
+        createButton?.addEventListener("click", () => {
+            createDetails.open = true;
+            createDetails.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+
+        function updateTournamentRows() {
+            const searchTerm = (searchField?.value || "").trim().toLowerCase();
+            let visibleRows = 0;
+            tournamentRows.forEach((row) => {
+                const matchesStatus = activeStatus === "all" || row.dataset.status === activeStatus;
+                const matchesSearch = row.dataset.name.includes(searchTerm);
+                row.hidden = !matchesStatus || !matchesSearch;
+                if (!row.hidden) visibleRows += 1;
+            });
+            if (noResultsRow) noResultsRow.hidden = visibleRows > 0 || tournamentRows.length === 0;
+        }
+
+        filterButtons.forEach((button) => {
+            button.addEventListener("click", () => {
+                activeStatus = button.dataset.statusFilter;
+                filterButtons.forEach((filter) => {
+                    const isActive = filter === button;
+                    filter.classList.toggle("is-active", isActive);
+                    filter.setAttribute("aria-pressed", String(isActive));
+                });
+                updateTournamentRows();
+            });
+        });
+
+        searchField?.addEventListener("input", updateTournamentRows);
+    })();
+</script>
+<script src="/static/js/organizer-tournament-form.js" defer></script>
+{% endblock %}

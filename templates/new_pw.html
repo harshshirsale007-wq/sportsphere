@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+
+{% block site_header %}{% endblock %}
+{% block site_footer %}{% endblock %}
+
+{% block content %}
+
+<style>
+    .nitro-login-page {
+        min-height: 100vh;
+        min-height: 100dvh;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 60px 15px;
+        background:
+            linear-gradient(rgba(10, 10, 10, 0.78),
+                            rgba(10, 10, 10, 0.88)),
+            url("/static/img/home-1/hero-bg.jpg") center/cover no-repeat;
+    }
+
+    .nitro-login-page .login-container {
+        width: 100%;
+        max-width: 470px;
+        margin: 0 auto;
+    }
+
+    .nitro-login-page .login-box {
+        padding: 40px;
+        background: rgba(20, 20, 20, 0.94);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 6px;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.35);
+        color: #fff;
+    }
+
+    .nitro-login-page .login-box a,
+    .nitro-login-page .login-heading h2,
+    .nitro-login-page .login-heading h2 span {
+        color: #fff;
+    }
+
+    .nitro-login-page .login-heading {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .nitro-login-page .login-heading h2 {
+        margin-bottom: 10px;
+        text-transform: uppercase;
+    }
+
+    .nitro-login-page .login-heading p {
+        margin-bottom: 0;
+    }
+
+    .nitro-login-page .login-field {
+        margin-bottom: 22px;
+    }
+
+    .nitro-login-page .login-field label {
+        display: block;
+        margin-bottom: 9px;
+        font-weight: 600;
+    }
+
+    .nitro-login-page .login-field input,
+    .nitro-login-page .login-field select {
+        display: block;
+        width: 100%;
+        height: 52px;
+        padding: 12px 15px;
+        color: inherit;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 4px;
+        outline: none;
+        box-sizing: border-box;
+    }
+
+    .nitro-login-page .login-field input::placeholder {
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    .nitro-login-page .login-field input:focus,
+    .nitro-login-page .login-field select:focus {
+        border-color: var(--theme, #e60023);
+    }
+
+    .nitro-login-page .login-field select option {
+        color: #fff;
+        background-color: #141414;
+    }
+
+    .nitro-login-page .login-submit {
+        width: 100%;
+        justify-content: center;
+        cursor: pointer;
+        color: #fff;
+    }
+
+    .nitro-login-page .register-text {
+        text-align: center;
+        margin: 25px 0 0;
+    }
+
+    .nitro-login-page .register-text a,
+    .nitro-login-page .back-home {
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .nitro-login-page .back-home {
+        display: block;
+        text-align: center;
+        margin-top: 22px;
+    }
+
+    .nitro-login-page .login-messages {
+        margin-bottom: 20px;
+        color: #ffb3b3;
+    }
+
+    .nitro-login-page .login-messages p {
+        margin: 0 0 6px;
+    }
+
+    @media (max-width: 480px) {
+        .nitro-login-page {
+            padding: 35px 15px;
+        }
+
+        .nitro-login-page .login-box {
+            padding: 28px 22px;
+        }
+    }
+</style>
+
+<section class="nitro-login-page">
+    <div class="container">
+        <div class="login-container">
+            <div class="login-box">
+                <div class="login-heading">
+                    <h2 class="hero_title">Reset <span>Password</span></h2>
+                    <p>Choose a new password for your account.</p>
+                </div>
+
+                {% if messages %}
+                    <div class="login-messages" role="alert" data-site-flash>
+                        {% for message in messages %}
+                            <p>{{ message }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="login-field">
+                        <label for="new_password">New Password</label>
+                        <input
+                            type="password"
+                            id="new_password"
+                            name="new_password"
+                            autocomplete="new-password"
+                            required
+                        >
+                    </div>
+                    <div class="login-field">
+                        <label for="confirm_password">Confirm Password</label>
+                        <input
+                            type="password"
+                            id="confirm_password"
+                            name="confirm_password"
+                            autocomplete="new-password"
+                            required
+                        >
+                    </div>
+                    <button type="submit" class="theme-btn login-submit">
+                        Change Password
+                        <i class="fa-solid fa-arrow-up-right"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

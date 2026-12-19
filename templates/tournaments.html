@@ -1,0 +1,306 @@
+{% extends layout_template %}
+{% load static %}
+{% block title %}{% if profile and profile.role == "organizer" %}Create Tournament{% else %}Tournament Directory{% endif %}{% endblock %}
+{% block content %}
+{% if profile and profile.role == "organizer" %}
+<div class="organizer-directory">
+    <header class="organizer-directory-header">
+        <div class="organizer-directory-title">
+            <a class="organizer-directory-back" href="{% url 'organizer_dashboard' %}">
+                <i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Dashboard
+            </a>
+            <div class="organizer-directory-title-row">
+                <span class="organizer-directory-title-icon"><i class="fas fa-trophy" aria-hidden="true"></i></span>
+                <div>
+                    <h1>Create Tournament</h1>
+                    <p>Set up your competition, configure registration, and prepare your tournament.</p>
+                </div>
+            </div>
+        </div>
+        <span class="organizer-directory-new-badge"><i class="fas fa-star" aria-hidden="true"></i> New Tournament</span>
+    </header>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="organizer-alert organizer-alert-{{ message.tags }}" role="status" data-site-flash>{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post" class="organizer-directory-form" data-tournament-form data-sport-mode="{{ profile.organizer_tournament_type }}">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+            <div class="organizer-alert organizer-alert-error" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <section class="organizer-directory-panel" aria-labelledby="basic-info-title">
+            <div class="organizer-directory-panel-heading">
+                <span class="organizer-directory-icon"><i class="fas fa-clipboard-list" aria-hidden="true"></i></span>
+                <div>
+                    <h2 id="basic-info-title">Basic Information</h2>
+                    <p>Give your competition a clear name and confirm its tournament type.</p>
+                </div>
+                <span class="organizer-directory-step">01</span>
+            </div>
+            <div class="organizer-directory-section-body">
+                <div class="organizer-directory-field">
+                    <label for="{{ form.name.id_for_label }}">Tournament name <span class="organizer-directory-required" aria-hidden="true">*</span></label>
+                    {{ form.name }}
+                    {{ form.name.errors }}
+                    <small>Choose a name participants will recognize.</small>
+                </div>
+                <div class="organizer-directory-type-summary">
+                    <span class="organizer-directory-summary-icon"><i class="fas fa-layer-group" aria-hidden="true"></i></span>
+                    <div>
+                        <strong>{{ profile.get_organizer_tournament_type_display }}</strong>
+                        <span>This tournament type is set by your organizer account.</span>
+                    </div>
+                    <span class="organizer-directory-type">{{ profile.get_organizer_tournament_type_display }}</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="organizer-directory-panel" aria-labelledby="sports-title">
+            <div class="organizer-directory-panel-heading">
+                <span class="organizer-directory-icon"><i class="fas fa-volleyball-ball" aria-hidden="true"></i></span>
+                <div>
+                    <h2 id="sports-title">Sports Selection</h2>
+                    <p>{% if profile.organizer_tournament_type == "single_sport" %}Choose the sport configured for your organizer account.{% else %}Select at least two sports for your multi-sport tournament.{% endif %}</p>
+                </div>
+                <span class="organizer-directory-step">02</span>
+            </div>
+            <fieldset class="organizer-directory-section-body organizer-directory-sports-field">
+                <legend class="organizer-directory-sr-only">Choose tournament sports</legend>
+                <div class="organizer-directory-sports">
+                    {% for choice in form.sports %}
+                        <label class="organizer-directory-sport">
+                            {{ choice.tag }}
+                            <span class="organizer-directory-sport-icon" aria-hidden="true">
+                                {% if choice.choice_value == "cricket" %}<i class="fas fa-baseball-ball"></i>
+                                {% elif choice.choice_value == "football" %}<i class="fas fa-futbol"></i>
+                                {% elif choice.choice_value == "volleyball" %}<i class="fas fa-volleyball-ball"></i>
+                                {% elif choice.choice_value == "basketball" %}<i class="fas fa-basketball-ball"></i>
+                                {% elif choice.choice_value == "tennis" %}<i class="fas fa-table-tennis"></i>
+                                {% elif choice.choice_value == "badminton" %}<i class="fas fa-shuttlecock"></i>
+                                {% else %}<i class="fas fa-table-tennis"></i>{% endif %}
+                            </span>
+                            <span class="organizer-directory-sport-name">{{ choice.choice_label }}</span>
+                            <span class="organizer-directory-sport-check" aria-hidden="true"><i class="fas fa-check"></i></span>
+                        </label>
+                    {% endfor %}
+                </div>
+                {{ form.sports.errors }}
+            </fieldset>
+        </section>
+
+        <section class="organizer-directory-panel" aria-labelledby="schedule-title">
+            <div class="organizer-directory-panel-heading">
+                <span class="organizer-directory-icon"><i class="far fa-calendar-alt" aria-hidden="true"></i></span>
+                <div>
+                    <h2 id="schedule-title">Tournament Schedule</h2>
+                    <p>Set the event dates and close registration before the tournament begins.</p>
+                </div>
+                <span class="organizer-directory-step">03</span>
+            </div>
+            <div class="organizer-directory-section-body organizer-directory-fields organizer-directory-date-fields">
+                <div class="organizer-directory-field organizer-directory-location-field">
+                    <label for="{{ form.start_date.id_for_label }}">Start date <span class="organizer-directory-required" aria-hidden="true">*</span></label>
+                    {{ form.start_date }}
+                    {{ form.start_date.errors }}
+                </div>
+                <div class="organizer-directory-field">
+                    <label for="{{ form.end_date.id_for_label }}">End date <span class="organizer-directory-required" aria-hidden="true">*</span></label>
+                    {{ form.end_date }}
+                    {{ form.end_date.errors }}
+                </div>
+                <div class="organizer-directory-field">
+                    <label for="{{ form.registration_deadline.id_for_label }}">Registration deadline <span class="organizer-directory-required" aria-hidden="true">*</span></label>
+                    {{ form.registration_deadline }}
+                    {{ form.registration_deadline.errors }}
+                </div>
+                <p class="organizer-directory-date-hint" data-date-hint role="status">Registration must close on or before the tournament start date.</p>
+            </div>
+        </section>
+
+        <section class="organizer-directory-panel" aria-labelledby="participation-title">
+            <div class="organizer-directory-panel-heading">
+                <span class="organizer-directory-icon"><i class="fas fa-users" aria-hidden="true"></i></span>
+                <div>
+                    <h2 id="participation-title">Venue &amp; Participation</h2>
+                    <p>Enter your venue details and configure team capacity and registration.</p>
+                </div>
+                <span class="organizer-directory-step">04</span>
+            </div>
+            <div class="organizer-directory-section-body organizer-directory-fields organizer-directory-participation-fields">
+                <div class="organizer-directory-field organizer-directory-venue-field">
+                    <label for="{{ form.venue_name.id_for_label }}">Venue name <span class="organizer-directory-optional">Optional</span></label>
+                    {{ form.venue_name }}
+                    {{ form.venue_name.errors }}
+                    <small>Type the venue where this tournament will take place.</small>
+                </div>
+                <div class="organizer-directory-field organizer-directory-location-field">
+                    <label for="{{ form.venue_location.id_for_label }}">Venue location <span class="organizer-directory-optional">Optional</span></label>
+                    {{ form.venue_location }}
+                    {{ form.venue_location.errors }}
+                    <small>If left blank, the location will show as “To be announced”.</small>
+                </div>
+                <div class="organizer-directory-field">
+                    <label for="{{ form.registration_fee.id_for_label }}">Registration fee <span class="organizer-directory-required" aria-hidden="true">*</span></label>
+                    <span class="organizer-directory-currency-field"><span aria-hidden="true">₹</span>{{ form.registration_fee }}</span>
+                    {{ form.registration_fee.errors }}
+                    <small>₹0 means registration is free.</small>
+                </div>
+            </div>
+        </section>
+
+        <section class="organizer-directory-panel" aria-labelledby="format-title">
+            <div class="organizer-directory-panel-heading">
+                <span class="organizer-directory-icon"><i class="fas fa-sitemap" aria-hidden="true"></i></span>
+                <div>
+                    <h2 id="format-title">Tournament Format</h2>
+                    <p>Choose one of the formats currently supported by Sportsphere.</p>
+                </div>
+                <span class="organizer-directory-step">05</span>
+            </div>
+            <div class="organizer-directory-section-body organizer-directory-fields organizer-directory-format-fields">
+                <div class="organizer-directory-field">
+                    <label for="{{ form.format.id_for_label }}">Competition format <span class="organizer-directory-required" aria-hidden="true">*</span></label>
+                    {{ form.format }}
+                    {{ form.format.errors }}
+                    <small data-format-description role="status">Choose a format to see how the competition is organized.</small>
+                </div>
+                <div class="organizer-directory-field organizer-directory-rules-field">
+                    <label for="{{ form.rules.id_for_label }}">Rules and event details <span class="organizer-directory-optional">Optional</span></label>
+                    {{ form.rules }}
+                    {{ form.rules.errors }}
+                </div>
+                {% include "organizer/_sport_settings_fields.html" %}
+            </div>
+        </section>
+
+        <div class="organizer-directory-form-actions">
+            <a class="organizer-directory-cancel" href="{% url 'organizer_dashboard' %}">Cancel</a>
+            <button class="organizer-form-submit" type="submit" data-submit-button>
+                <i class="fas fa-plus" aria-hidden="true"></i>
+                <span data-submit-label>Create Tournament</span>
+            </button>
+            <span class="organizer-directory-submit-status" data-submit-status role="status" aria-live="polite"></span>
+        </div>
+    </form>
+
+    <section class="organizer-directory-list" aria-labelledby="tournament-list-title">
+        <div class="organizer-directory-list-heading">
+            <div>
+                <h2 id="tournament-list-title">All tournaments</h2>
+                <p>Browse competitions and open an event to view its details.</p>
+            </div>
+            <span class="organizer-directory-count">{{ tournaments|length }} {% if tournaments|length == 1 %}tournament{% else %}tournaments{% endif %}</span>
+        </div>
+
+        {% if tournaments %}
+            <div class="organizer-directory-grid">
+                {% for tournament in tournaments %}
+                    <article class="organizer-directory-card">
+                        <div class="organizer-directory-card-top">
+                            <span class="organizer-directory-card-icon"><i class="fas fa-medal" aria-hidden="true"></i></span>
+                            {% if tournament.status == "completed" %}
+                                <span class="status-label status-completed">Completed</span>
+                            {% else %}
+                                <span class="status-label status-{{ tournament.effective_registration_status }}">{{ tournament.effective_registration_status_display }} registration</span>
+                            {% endif %}
+                        </div>
+                        <span class="organizer-directory-card-sports">{{ tournament.sports_display }}</span>
+                        <h3>{{ tournament.name }}</h3>
+                        <div class="organizer-directory-card-meta">
+                            <span><i class="far fa-calendar" aria-hidden="true"></i>{{ tournament.start_date|date:"M d, Y" }} – {{ tournament.end_date|date:"M d, Y" }}</span>
+                            <span><i class="fas fa-location-dot" aria-hidden="true"></i>{{ tournament.venue|default:"Venue to be announced" }}</span>
+                            <span><i class="fas fa-users" aria-hidden="true"></i>{{ tournament.sport_team_capacity_display }}</span>
+                        </div>
+                        {% if tournament.status == "completed" %}
+                            {% for champion in tournament.archive_champions %}
+                                <p class="tournament-archive-card-winner"><i class="fas fa-trophy" aria-hidden="true"></i> {{ champion.sport_display }} champion: <strong>{{ champion.winner.name }}</strong> · {{ champion.winner_score }}–{{ champion.runner_up_score }}</p>
+                            {% endfor %}
+                        {% endif %}
+                        <a class="organizer-directory-card-link" href="{% url 'tournament_detail' tournament.id %}">{% if tournament.status == "completed" %}View results{% else %}View tournament{% endif %} <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="organizer-directory-empty">
+                <span><i class="fas fa-trophy" aria-hidden="true"></i></span>
+                <h3>No tournaments yet</h3>
+                <p>Create your first tournament using the form above. Once it’s created, it will appear here.</p>
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% else %}
+<section class="breadcrumb-section bg-cover"><div class="container"><div class="breadcrumb-content text-center"><h1 class="breadcrumb-title">Tournaments</h1><ul class="breadcrumb-list"><li><a href="{% url 'home' %}">Home</a></li><li><i class="fa-solid fa-chevron-right"></i></li><li class="active">Tournaments</li></ul></div></div></section>
+<section class="section-padding competition-page{% if profile and profile.role == 'captain' %} captain-workspace{% endif %}"><div class="container">
+    {% if messages %}{% for message in messages %}<div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-{{ message.tags }}{% endif %}" role="status" data-site-flash>{{ message }}</div>{% endfor %}{% endif %}
+    <div class="competition-heading"><div><h2>{% if profile and profile.role == "captain" %}Tournaments{% else %}Tournament calendar{% endif %}</h2>{% if not profile or profile.role != "captain" %}<p>Create a competition, register teams, and follow fixtures and results.</p>{% endif %}</div></div>
+    {% if profile.role == "organizer" %}
+    <div class="competition-card mb-4"><h3>Create tournament</h3>
+        <form method="post">{% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="row g-3">
+                <div class="col-md-6"><label for="{{ form.name.id_for_label }}">Tournament name</label>{{ form.name }}{{ form.name.errors }}</div>
+                <div class="col-md-6"><label for="{{ form.registration_status.id_for_label }}">Registration status</label>{{ form.registration_status }}{{ form.registration_status.errors }}</div>
+                <div class="col-md-6"><label for="{{ form.sports.id_for_label }}">Sports</label>{{ form.sports }}{{ form.sports.errors }}</div>
+                <div class="col-md-4"><label for="{{ form.start_date.id_for_label }}">Start date</label>{{ form.start_date }}{{ form.start_date.errors }}</div>
+                <div class="col-md-4"><label for="{{ form.end_date.id_for_label }}">End date</label>{{ form.end_date }}{{ form.end_date.errors }}</div>
+                <div class="col-md-4"><label for="{{ form.registration_deadline.id_for_label }}">Registration deadline</label>{{ form.registration_deadline }}{{ form.registration_deadline.errors }}</div>
+                <div class="col-md-6"><label for="{{ form.venue.id_for_label }}">Venue</label>{{ form.venue }}{{ form.venue.errors }}</div>
+                <div class="col-md-3"><label for="{{ form.format.id_for_label }}">Format</label>{{ form.format }}{{ form.format.errors }}</div>
+                <div class="col-md-4"><label for="{{ form.registration_fee.id_for_label }}">Registration fee</label>{{ form.registration_fee }}{{ form.registration_fee.errors }}</div>
+                <div class="col-12"><label for="{{ form.rules.id_for_label }}">Rules</label>{{ form.rules }}{{ form.rules.errors }}</div>
+                <div class="col-12"><label for="{{ form.description.id_for_label }}">Tournament description</label>{{ form.description }}{{ form.description.errors }}</div>
+                {% include "organizer/_sport_settings_fields.html" %}
+            </div>
+            <button class="theme-btn mt-3" type="submit">Create tournament</button>
+        </form>
+    </div>
+    {% endif %}
+    <form method="get" class="competition-card mb-4 row g-3 align-items-end">
+        <div class="col-md-6"><label for="sport-filter">Filter tournaments by sport</label><select id="sport-filter" name="sport"><option value="">All sports</option>{% for sport_value, sport_label in sports %}<option value="{{ sport_value }}" {% if selected_sport == sport_value %}selected{% endif %}>{{ sport_label }}</option>{% endfor %}</select></div>
+        <div class="col-md-3"><button class="theme-btn" type="submit">Filter</button></div>
+    </form>
+    <div class="row g-4">
+        {% for tournament in tournaments %}
+        <div class="col-md-6 col-xl-4"><article class="competition-card h-100">
+            <span class="competition-kicker">{{ tournament.sports_display }} · {% if tournament.status == "completed" %}Completed · Results archive{% else %}{{ tournament.effective_registration_status_display }} registration{% endif %}</span>
+            <h3>{{ tournament.name }}</h3>
+            <p>{{ tournament.get_format_display }} · {{ tournament.start_date|date:"M d, Y" }} – {{ tournament.end_date|date:"M d, Y" }}</p>
+            <p>{{ tournament.venue|default:"Venue to be announced" }}</p>
+            <p>Teams: {{ tournament.sport_team_capacity_display }} <span aria-hidden="true">·</span> Deadline: {{ tournament.registration_deadline|date:"M d, Y" }}</p>
+            {% if tournament.status == "completed" %}
+                {% for champion in tournament.archive_champions %}
+                    <p class="tournament-archive-card-winner"><i class="fas fa-trophy" aria-hidden="true"></i> {{ champion.sport_display }} champion: <strong>{{ champion.winner.name }}</strong> · {{ champion.winner_score }}–{{ champion.runner_up_score }}</p>
+                {% endfor %}
+            {% endif %}
+            <div class="tournament-card-actions">
+                <a class="theme-btn" href="{% url 'tournament_detail' tournament.id %}">{% if tournament.status == "completed" %}View results{% else %}View tournament{% endif %}</a>
+                {% if profile and profile.role == "captain" and tournament.status != "completed" %}
+                    {% if tournament.captain_has_approved_registration %}
+                        <span class="tournament-request-unavailable">Your team is already registered</span>
+                    {% elif tournament.can_accept_team_requests %}
+                        <a class="theme-btn tournament-request-button" href="{% url 'register_team' tournament.id %}"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Request tournament spot</a>
+                    {% else %}
+                        <span class="tournament-request-unavailable">{% if tournament.all_sport_team_limits_filled %}Tournament is full{% else %}Registration is closed{% endif %}</span>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </article></div>
+        {% empty %}<div class="col-12"><div class="competition-card text-center">No tournaments have been created yet.</div></div>{% endfor %}
+    </div>
+</div></section>
+{% endif %}
+{% endblock %}
+{% block extra_js %}
+    {% if profile and profile.role == "organizer" %}
+        <script src="/static/js/organizer-tournament-form.js" defer></script>
+    {% endif %}
+{% endblock %}
+{% block extra_css %}<style>
+.competition-page{background:#f7f8fa}.competition-heading{margin-bottom:24px}.competition-card{background:#fff;border-radius:16px;padding:24px;box-shadow:0 5px 25px rgba(0,0,0,.06)}.competition-card label{display:block;font-weight:600;margin-bottom:6px}.competition-card input,.competition-card select,.competition-card textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid #ddd;border-radius:8px}.competition-card textarea{min-height:90px}.competition-card ul{color:#b42318;padding-left:18px}.competition-kicker{color:#ff4c00;text-transform:uppercase;font-size:12px;font-weight:700}.tournament-archive-card-winner{padding:10px 12px;border-radius:7px;background:#fff8e6;color:#745412;font-size:12px}.tournament-archive-card-winner i{margin-right:5px;color:#bd871d}
+.tournament-card-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.tournament-card-actions .theme-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:8px;font-size:12px}.tournament-card-actions .tournament-request-button{background:#101638}.tournament-card-actions .tournament-request-button:hover{background:#252d5a}.tournament-request-unavailable{align-self:center;color:#788094;font-size:12px;font-weight:600}
+</style>{% endblock %}

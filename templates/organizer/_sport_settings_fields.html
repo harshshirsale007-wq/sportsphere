@@ -1,0 +1,26 @@
+<div class="col-12 form-group" data-sport-settings-fields>
+    <label>Sport-specific team sizes and rules</label>
+    <p>Set the required team size for each sport. Only approved players count toward the size; registration is available when the roster matches it exactly.</p>
+    {% for setting in form.sport_setting_fields %}
+        <div class="sport-setting-row" data-sport-setting-row="{{ setting.code }}"{% if not setting.selected %} hidden{% endif %}>
+            <h4>{{ setting.label }}</h4>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    <label for="{{ setting.team_limit.id_for_label }}">{{ setting.team_limit.label }}</label>
+                    {{ setting.team_limit }}
+                    {{ setting.team_limit.errors }}
+                </div>
+                <div class="col-md-4 form-group">
+                    <label for="{{ setting.squad_size.id_for_label }}">{{ setting.squad_size.label }}</label>
+                    {{ setting.squad_size }}
+                    {{ setting.squad_size.errors }}
+                </div>
+                <div class="col-md-4 form-group">
+                    <label for="{{ setting.rules.id_for_label }}">{{ setting.rules.label }}</label>
+                    {{ setting.rules }}
+                    {{ setting.rules.errors }}
+                </div>
+            </div>
+        </div>
+    {% endfor %}
+</div>

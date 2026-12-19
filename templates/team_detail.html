@@ -1,0 +1,368 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="team-profile-hero{% if is_captain %} captain-workspace{% endif %}">
+    <div class="container">
+        <a class="team-back-link" href="{% url 'teams' %}"><i class="fa-solid fa-arrow-left"></i> Back to teams</a>
+        <div class="team-profile-banner">
+            <div class="team-profile-identity">
+                {% if team.logo %}
+                    <img class="team-profile-logo" src="{{ team.logo.url }}" alt="{{ team.name }} logo">
+                {% else %}
+                    <div class="team-profile-logo team-profile-logo-placeholder" aria-hidden="true"><i class="fa-solid fa-people-group"></i></div>
+                {% endif %}
+                <div class="team-profile-copy">
+                    <span class="team-profile-sport">{{ team.get_sport_display }} team</span>
+                    <h1>{{ team.name }}</h1>
+                    <p class="team-profile-captain"><i class="fa-solid fa-user-shield"></i> Captain: {{ team.captain.full_name }}</p>
+                    <div class="team-profile-meta">
+                        <span><i class="fa-solid fa-location-dot"></i> {{ team.location|default:"Location not set" }}</span>
+                        <span><i class="fa-solid fa-clipboard-user"></i> Coach: {{ team.coach_name|default:"Not assigned" }}</span>
+                        {% if team.vice_captain %}<span><i class="fa-solid fa-star"></i> Vice captain: {{ team.vice_captain.full_name }}</span>{% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="team-profile-summary">
+                <div class="team-profile-count"><strong>{{ approved_members|length }}</strong><span>approved<br>members</span></div>
+                {% if not is_captain %}
+                    <div class="team-profile-membership">
+                        {% if membership.status == "approved" %}
+                            <span class="team-membership-state"><i class="fa-solid fa-circle-check"></i> You’re a member</span>
+                        {% elif membership.status == "pending" %}
+                            <span class="team-membership-state"><i class="fa-solid fa-clock"></i> Request pending</span>
+                        {% elif membership.status == "rejected" %}
+                            <span class="team-membership-state">Previous request declined</span>
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="request_join">
+                                <button type="submit" class="theme-btn">Send request again</button>
+                            </form>
+                        {% else %}
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="request_join">
+                                <button type="submit" class="theme-btn">Request to join</button>
+                            </form>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+<section class="team-detail-page{% if is_captain %} captain-workspace{% endif %}">
+    <div class="container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-{{ message.tags }}{% endif %}" role="status" data-site-flash>{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        {% if is_captain %}
+            <div class="team-detail-card team-edit-card">
+                <div class="team-card-heading">
+                    <div><span class="team-section-kicker">Team settings</span><h2>Edit team details</h2></div>
+                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                </div>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="update_team">
+                    {% if team_form.non_field_errors %}<div class="alert alert-danger">{{ team_form.non_field_errors }}</div>{% endif %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="{{ team_form.name.id_for_label }}">Team name</label>
+                            {{ team_form.name }}{{ team_form.name.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ team_form.sport.id_for_label }}">Sport</label>
+                            {{ team_form.sport }}{{ team_form.sport.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ team_form.location.id_for_label }}">Location</label>
+                            {{ team_form.location }}{{ team_form.location.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ team_form.coach_name.id_for_label }}">Coach</label>
+                            {{ team_form.coach_name }}{{ team_form.coach_name.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ team_form.logo.id_for_label }}">Replace team logo (optional, max 5 MB)</label>
+                            {% if team.logo %}<div class="team-current-logo"><img src="{{ team.logo.url }}" alt=""> Current team logo</div>{% endif %}
+                            {{ team_form.logo }}{{ team_form.logo.errors }}
+                        </div>
+                        <div class="col-12">
+                            <label for="{{ team_form.description.id_for_label }}">About the team</label>
+                            {{ team_form.description }}{{ team_form.description.errors }}
+                        </div>
+                    </div>
+                    <button type="submit" class="theme-btn mt-3"><i class="fa-solid fa-floppy-disk"></i> Save team details</button>
+                </form>
+            </div>
+        {% endif %}
+
+        <div class="team-detail-card">
+            <div class="team-card-heading">
+                <div><h2>Players <span class="team-heading-count">{{ approved_members|length }}</span></h2></div>
+                <i class="fa-solid fa-people-group" aria-hidden="true"></i>
+            </div>
+            <div class="team-member-list">
+                {% for member in approved_members %}
+                    <article class="team-member-entry">
+                        <div class="team-member-row">
+                            <button class="team-member-profile-trigger" type="button" data-open-player-profile="approved-player-{{ member.id }}" aria-haspopup="dialog">
+                                {% if member.player.photo %}
+                                    <img class="team-member-avatar team-member-photo" src="{{ member.player.photo.url }}" alt="">
+                                {% else %}
+                                    <span class="team-member-avatar">{{ member.player.full_name|first|upper }}</span>
+                                {% endif %}
+                                <span class="team-member-name">{{ member.player.full_name }}{% if member.player_id == team.captain_id %}<span class="team-captain-label">Captain</span>{% endif %}</span>
+                            </button>
+                            {% if is_captain and member.player_id != team.captain_id %}
+                                <div class="d-flex gap-2">
+                                    {% if team.vice_captain_id == member.player_id %}
+                                        <span class="team-captain-label">Vice Captain</span>
+                                    {% else %}
+                                        <form method="post">
+                                            {% csrf_token %}
+                                            <input type="hidden" name="action" value="set_vice_captain">
+                                            <input type="hidden" name="membership_id" value="{{ member.id }}">
+                                            <button class="team-text-button" type="submit">Make vice captain</button>
+                                        </form>
+                                    {% endif %}
+                                    <form method="post">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="remove">
+                                        <input type="hidden" name="membership_id" value="{{ member.id }}">
+                                        <button class="team-text-button" type="submit">Remove</button>
+                                    </form>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <dialog class="team-player-dialog" id="approved-player-{{ member.id }}" aria-labelledby="approved-player-name-{{ member.id }}">
+                            <div class="team-player-dialog-panel">
+                                <button class="team-player-dialog-close" type="button" data-close-player-profile aria-label="Close player profile"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                                <div class="team-player-dialog-heading">
+                                    {% if member.player.photo %}
+                                        <img class="team-player-dialog-photo" src="{{ member.player.photo.url }}" alt="{{ member.player.full_name }} profile photo">
+                                    {% else %}
+                                        <span class="team-player-dialog-avatar" aria-hidden="true">{{ member.player.full_name|first|upper }}</span>
+                                    {% endif %}
+                                    <div>
+                                        <span class="team-section-kicker">Team member</span>
+                                        <h2 id="approved-player-name-{{ member.id }}">{{ member.player.full_name }}</h2>
+                                        <p>{{ member.player.get_role_display }}{% if member.player_id == team.captain_id %} · Captain{% elif member.player_id == team.vice_captain_id %} · Vice captain{% endif %}</p>
+                                    </div>
+                                </div>
+                                <div class="team-player-dialog-details">
+                                    <div><span>Sport</span><strong>{% if member.player.sport %}{{ member.player.get_sport_display }}{% else %}Not specified{% endif %}</strong></div>
+                                    <div><span>Playing position</span><strong>{{ member.player.position|default:"Not specified" }}</strong></div>
+                                    {% if is_captain %}
+                                        <div><span>Email</span><strong>{% if member.player.email %}<a href="mailto:{{ member.player.email }}">{{ member.player.email }}</a>{% else %}Not provided{% endif %}</strong></div>
+                                        <div><span>Phone</span><strong>{% if member.player.phone %}<a href="tel:{{ member.player.phone }}">{{ member.player.phone }}</a>{% else %}Not provided{% endif %}</strong></div>
+                                        <div><span>Date of birth</span><strong>{{ member.player.date_of_birth|date:"M d, Y"|default:"Not provided" }}</strong></div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </dialog>
+                    </article>
+                {% empty %}
+                    <p class="team-empty-note">No approved players yet. Invite players to request to join your squad.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if is_captain %}
+            <div class="team-detail-card">
+                <div class="team-card-heading">
+                    <div><span class="team-section-kicker">Needs your review</span><h2>Join requests <span class="team-heading-count">{{ pending_memberships|length }}</span></h2></div>
+                    <i class="fa-solid fa-inbox" aria-hidden="true"></i>
+                </div>
+                <div class="team-member-list">
+                    {% for member in pending_memberships %}
+                        <article class="team-member-entry">
+                            <div class="team-member-row">
+                                <button class="team-member-profile-trigger" type="button" data-open-player-profile="pending-player-{{ member.id }}" aria-haspopup="dialog">
+                                    {% if member.player.photo %}
+                                        <img class="team-member-avatar team-member-photo" src="{{ member.player.photo.url }}" alt="">
+                                    {% else %}
+                                        <span class="team-member-avatar">{{ member.player.full_name|first|upper }}</span>
+                                    {% endif %}
+                                    <span class="team-member-name">{{ member.player.full_name }}</span>
+                                </button>
+                                <div class="team-request-actions">
+                                    <form method="post">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="approve">
+                                        <input type="hidden" name="membership_id" value="{{ member.id }}">
+                                        <button class="theme-btn team-small-button" type="submit"><i class="fa-solid fa-check"></i> Approve</button>
+                                    </form>
+                                    <form method="post">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="action" value="reject">
+                                        <input type="hidden" name="membership_id" value="{{ member.id }}">
+                                        <button class="team-text-button" type="submit">Decline</button>
+                                    </form>
+                                </div>
+                            </div>
+                            <dialog class="team-player-dialog" id="pending-player-{{ member.id }}" aria-labelledby="pending-player-name-{{ member.id }}">
+                                <div class="team-player-dialog-panel">
+                                    <button class="team-player-dialog-close" type="button" data-close-player-profile aria-label="Close player profile"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+                                    <div class="team-player-dialog-heading">
+                                        {% if member.player.photo %}
+                                            <img class="team-player-dialog-photo" src="{{ member.player.photo.url }}" alt="{{ member.player.full_name }} profile photo">
+                                        {% else %}
+                                            <span class="team-player-dialog-avatar" aria-hidden="true">{{ member.player.full_name|first|upper }}</span>
+                                        {% endif %}
+                                        <div>
+                                            <span class="team-section-kicker">Join request</span>
+                                            <h2 id="pending-player-name-{{ member.id }}">{{ member.player.full_name }}</h2>
+                                            <p>{{ member.player.get_role_display }}</p>
+                                        </div>
+                                    </div>
+                                    <div class="team-player-dialog-details">
+                                        <div><span>Sport</span><strong>{% if member.player.sport %}{{ member.player.get_sport_display }}{% else %}Not specified{% endif %}</strong></div>
+                                        <div><span>Playing position</span><strong>{{ member.player.position|default:"Not specified" }}</strong></div>
+                                        <div><span>Email</span><strong>{% if member.player.email %}<a href="mailto:{{ member.player.email }}">{{ member.player.email }}</a>{% else %}Not provided{% endif %}</strong></div>
+                                        <div><span>Phone</span><strong>{% if member.player.phone %}<a href="tel:{{ member.player.phone }}">{{ member.player.phone }}</a>{% else %}Not provided{% endif %}</strong></div>
+                                        <div><span>Date of birth</span><strong>{{ member.player.date_of_birth|date:"M d, Y"|default:"Not provided" }}</strong></div>
+                                    </div>
+                                </div>
+                            </dialog>
+                        </article>
+                    {% empty %}
+                        <p class="team-empty-note">There are no pending join requests right now.</p>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+<script>
+    document.addEventListener("click", function (event) {
+        const trigger = event.target.closest("[data-open-player-profile]");
+        if (trigger) {
+            const dialog = document.getElementById(trigger.dataset.openPlayerProfile);
+            if (dialog && typeof dialog.showModal === "function") {
+                dialog.showModal();
+            }
+            return;
+        }
+
+        const closeButton = event.target.closest("[data-close-player-profile]");
+        if (closeButton) {
+            closeButton.closest("dialog").close();
+            return;
+        }
+
+        if (event.target instanceof HTMLDialogElement && event.target.classList.contains("team-player-dialog")) {
+            event.target.close();
+        }
+    });
+</script>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .team-profile-hero { position: relative; overflow: hidden; padding: 142px 0 42px; color: #fff; background: radial-gradient(ellipse at 82% 10%, rgba(255, 91, 24, .24), transparent 34%), linear-gradient(120deg, #080b2c, #151b46 65%, #20264f); }
+    .team-profile-hero::after { position: absolute; right: -80px; bottom: -180px; width: 440px; height: 440px; border: 1px solid rgba(255,255,255,.08); border-radius: 50%; content: ""; pointer-events: none; }
+    .team-profile-hero .container { position: relative; z-index: 1; }
+    .team-back-link { display: inline-flex; align-items: center; gap: 9px; margin-bottom: 22px; color: rgba(255,255,255,.76); font-size: 14px; font-weight: 600; text-decoration: none; }
+    .team-back-link:hover { color: #fff; }
+    .team-profile-banner { display: flex; align-items: center; justify-content: space-between; gap: 32px; }
+    .team-profile-identity { display: flex; align-items: center; gap: 24px; min-width: 0; }
+    .team-profile-logo { width: 112px; height: 112px; flex: 0 0 112px; object-fit: cover; border: 3px solid rgba(255,255,255,.24); border-radius: 22px; background: #fff; }
+    .team-profile-logo-placeholder { display: flex; align-items: center; justify-content: center; color: #ff5b18; font-size: 40px; }
+    .team-profile-copy { min-width: 0; }
+    .team-profile-sport, .team-section-kicker { color: #ff7138; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .team-profile-copy h1 { margin: 5px 0 8px; color: #fff; font-size: clamp(32px, 5vw, 52px); font-weight: 800; line-height: 1.08; overflow-wrap: anywhere; }
+    .team-profile-captain { margin: 0 0 12px; color: rgba(255,255,255,.9); font-size: 15px; font-weight: 600; }
+    .team-profile-captain i { margin-right: 7px; color: #ff7138; }
+    .team-profile-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; color: rgba(255,255,255,.68); font-size: 13px; }
+    .team-profile-meta i { margin-right: 5px; color: #ff7138; }
+    .team-profile-summary { display: flex; align-items: center; gap: 22px; flex: 0 0 auto; padding: 18px 20px; border: 1px solid rgba(255,255,255,.15); border-radius: 16px; background: rgba(255,255,255,.08); backdrop-filter: blur(8px); }
+    .team-profile-count { display: flex; align-items: center; gap: 10px; padding-right: 20px; border-right: 1px solid rgba(255,255,255,.18); }
+    .team-profile-count strong { color: #fff; font-size: 34px; line-height: 1; }
+    .team-profile-count span { color: rgba(255,255,255,.72); font-size: 12px; line-height: 1.35; }
+    .team-profile-membership { display: grid; gap: 8px; justify-items: start; }
+    .team-membership-state { color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; }
+    .team-membership-state i { margin-right: 5px; color: #83e0ae; }
+    .team-profile-summary .theme-btn { min-height: 42px; padding: 0 18px; font-size: 12px; }
+    .team-detail-page { padding: 34px 0 90px; background: #f4f6fa; }
+    .team-detail-page .alert { margin-bottom: 20px; }
+    .team-detail-page > .container { display: grid; gap: 22px; }
+    .team-detail-card { min-width: 0; padding: 28px 30px; border: 1px solid #e9edf3; border-radius: 18px; background: #fff; box-shadow: 0 8px 28px rgba(14,24,55,.055); }
+    .team-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .team-card-heading h2 { display: flex; align-items: center; gap: 10px; margin: 4px 0 0; color: #10152f; font-size: 24px; font-weight: 750; line-height: 1.2; }
+    .team-card-heading > i { display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; flex: 0 0 auto; border-radius: 13px; background: #fff2ec; color: #f25416; font-size: 18px; }
+    .team-heading-count { display: inline-flex; min-width: 25px; height: 25px; align-items: center; justify-content: center; padding: 0 7px; border-radius: 20px; background: #fff0e8; color: #e64b10; font-size: 13px; }
+    .team-card-description { margin: 8px 0 22px; color: #778096; font-size: 14px; }
+    .team-detail-card label { display: block; margin-bottom: 7px; color: #30374b; font-size: 13px; font-weight: 700; }
+    .team-detail-card input:not([type="hidden"]), .team-detail-card select, .team-detail-card textarea { width: 100%; min-height: 46px; padding: 11px 13px; border: 1px solid #dfe4ec; border-radius: 9px; background: #fff; color: #1f2937; -webkit-text-fill-color: #1f2937; font-size: 14px; }
+    .team-detail-card input:focus, .team-detail-card select:focus, .team-detail-card textarea:focus { border-color: #ff7138; outline: 0; box-shadow: 0 0 0 3px rgba(255,113,56,.12); }
+    .team-detail-card input[type="file"] { min-height: 48px; padding: 8px; color: #626c80; -webkit-text-fill-color: #626c80; }
+    .team-detail-card input[type="file"]::file-selector-button { margin-right: 12px; padding: 8px 12px; border: 0; border-radius: 6px; background: #fff0e8; color: #d94b13; font-weight: 700; cursor: pointer; }
+    .team-detail-card textarea { min-height: 105px; resize: vertical; }
+    .team-detail-card ul.errorlist { margin: 5px 0 0; padding-left: 18px; color: #b42318; font-size: 13px; }
+    .team-current-logo { display: flex; align-items: center; gap: 9px; margin: 0 0 8px; color: #778096; font-size: 12px; }
+    .team-current-logo img { width: 32px; height: 32px; object-fit: cover; border: 1px solid #e9edf3; border-radius: 7px; }
+    .team-detail-card .theme-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 20px; border: 0; border-radius: 8px; font-size: 13px; font-weight: 700; }
+    .team-member-list { margin-top: 18px; }
+    .team-member-entry { padding: 0 2px 12px; border-top: 1px solid #eef0f4; }
+    .team-member-row { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 14px 0 8px; }
+    .team-member-profile-trigger { display: inline-flex; min-width: 0; align-items: center; gap: 12px; padding: 0; border: 0; background: transparent; text-align: left; cursor: pointer; }
+    .team-member-profile-trigger:focus-visible { border-radius: 8px; outline: 3px solid rgba(255,113,56,.35); outline-offset: 4px; }
+    .team-member-avatar { display: inline-flex; width: 40px; height: 40px; flex: 0 0 40px; align-items: center; justify-content: center; border-radius: 50%; background: #eef1f8; color: #29345b; font-size: 15px; font-weight: 800; }
+    .team-member-photo { object-fit: cover; }
+    .team-member-name { color: #252b3e; font-size: 14px; font-weight: 700; }
+    .team-member-profile-trigger:hover .team-member-name { color: #d94b13; }
+    .team-member-name small { color: #8991a1; font-size: 11px; }
+    .team-captain-label { display: inline-flex; margin-left: 9px; padding: 4px 8px; border-radius: 20px; background: #fff0e8; color: #e64b10; font-size: 10px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; vertical-align: middle; }
+    .team-member-row small { display: block; margin-top: 3px; color: #8891a2; font-size: 12px; font-weight: 500; }
+    .team-request-actions { display: flex; align-items: center; gap: 8px; }
+    .team-player-dialog { width: min(520px, calc(100% - 32px)); max-width: none; max-height: min(80vh, 680px); padding: 0; overflow: visible; border: 0; border-radius: 20px; background: transparent; color: #252b3e; }
+    .team-player-dialog::backdrop { background: rgba(8,11,35,.68); backdrop-filter: blur(5px); animation: team-dialog-backdrop-in .22s ease-out both; }
+    .team-player-dialog[open] { animation: team-dialog-enter .28s cubic-bezier(.2,.8,.2,1) both; }
+    .team-player-dialog-panel { position: relative; max-height: min(80vh, 680px); padding: 30px; overflow-y: auto; border: 1px solid rgba(255,255,255,.55); border-radius: 20px; background: #fff; box-shadow: 0 28px 90px rgba(0,0,0,.28); }
+    .team-player-dialog-close { position: absolute; top: 16px; right: 16px; display: inline-flex; width: 36px; height: 36px; align-items: center; justify-content: center; border: 1px solid #e8ebf1; border-radius: 50%; background: #fff; color: #687187; cursor: pointer; }
+    .team-player-dialog-close:hover { background: #fff0e8; color: #d94b13; }
+    .team-player-dialog-heading { display: flex; align-items: center; gap: 16px; padding: 4px 38px 22px 0; border-bottom: 1px solid #eef0f4; }
+    .team-player-dialog-photo, .team-player-dialog-avatar { display: inline-flex; width: 76px; height: 76px; flex: 0 0 76px; align-items: center; justify-content: center; object-fit: cover; border: 3px solid #fff0e8; border-radius: 50%; background: #eef1f8; color: #29345b; font-size: 28px; font-weight: 800; }
+    .team-player-dialog-heading h2 { margin: 4px 0; color: #10152f; font-size: 24px; font-weight: 800; overflow-wrap: anywhere; }
+    .team-player-dialog-heading p { margin: 0; color: #778096; font-size: 13px; }
+    .team-player-dialog-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-top: 20px; }
+    .team-player-dialog-details > div { min-width: 0; padding: 13px; border: 1px solid #edf0f5; border-radius: 11px; background: #f8f9fc; }
+    .team-player-dialog-details span { display: block; margin-bottom: 5px; color: #8991a1; font-size: 10px; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+    .team-player-dialog-details strong { display: block; color: #30374b; font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+    .team-player-dialog-details a { color: inherit; text-decoration: none; }
+    .team-player-dialog-details a:hover { color: #d94b13; }
+    @keyframes team-dialog-enter { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes team-dialog-backdrop-in { from { opacity: 0; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .team-player-dialog[open], .team-player-dialog::backdrop { animation-duration: .01ms; } }
+    .team-detail-card .team-small-button { min-height: 36px; padding: 0 13px; border-radius: 7px; font-size: 12px; }
+    .team-text-button { min-height: 36px; padding: 7px 10px; border: 1px solid #e8ebf1; border-radius: 7px; background: #fff; color: #b42318; font-size: 12px; font-weight: 700; }
+    .team-text-button:hover { border-color: #f2c8c4; background: #fff7f6; }
+    .team-empty-note { margin: 0; padding: 16px; border-radius: 10px; background: #f7f8fb; color: #778096; font-size: 14px; }
+    @media (max-width: 991px) {
+        .team-profile-hero { padding-top: 125px; }
+        .team-profile-banner { align-items: flex-start; flex-direction: column; }
+        .team-profile-summary { align-self: stretch; justify-content: flex-start; }
+    }
+    @media (max-width: 575px) {
+        .team-profile-hero { padding: 112px 0 30px; }
+        .team-profile-identity { align-items: flex-start; gap: 14px; }
+        .team-profile-logo { width: 72px; height: 72px; flex-basis: 72px; border-radius: 15px; }
+        .team-profile-logo-placeholder { font-size: 28px; }
+        .team-profile-copy h1 { font-size: 32px; }
+        .team-profile-meta { display: grid; gap: 7px; }
+        .team-profile-summary { gap: 14px; padding: 14px; }
+        .team-profile-count { padding-right: 14px; }
+        .team-detail-page { padding: 22px 0 56px; }
+        .team-detail-card { padding: 21px 18px; border-radius: 14px; }
+        .team-card-heading h2 { font-size: 21px; }
+        .team-member-row { align-items: flex-start; flex-direction: column; gap: 10px; }
+        .team-member-row > .team-request-actions, .team-member-row > .d-flex { align-self: flex-end; }
+        .team-captain-label { margin-left: 5px; }
+        .team-player-dialog-panel { padding: 24px 18px; }
+        .team-player-dialog-details { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Demo payment | {{ registration.tournament.name }}{% endblock %}
+{% block content %}
+<section class="inner-page-hero">
+    <div class="container">
+        <div class="inner-page-hero-content">
+            <div>
+                <span class="inner-page-kicker">Sportsphere demo · No real payment</span>
+                <h1>Confirm demo payment</h1>
+                <p>{{ registration.tournament.name }} · {{ registration.team.name }}</p>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="section-padding demo-phone-page">
+    <div class="container">
+        <main class="demo-phone-card">
+            <div class="demo-phone-warning"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Demo only. This does not open Google Pay or transfer money.</div>
+            <h2>Sportsphere demo checkout</h2>
+            <p>Team: <strong>{{ registration.team.name }}</strong></p>
+            <p>Tournament: <strong>{{ registration.tournament.name }}</strong></p>
+            <p class="demo-phone-amount">Amount to enter: ₹{{ payment.amount }} {{ payment.currency }}</p>
+            {% if notice %}<div class="alert {% if payment.status == 'paid' %}alert-success{% else %}alert-warning{% endif %}" role="status" data-site-flash>{{ notice }}</div>{% endif %}
+            {% if payment.status == "created" and registration.status == "approved" and registration.payment_status == "unpaid" %}
+                <form method="post">
+                    {% csrf_token %}
+                    <label for="demo-amount">Enter amount (₹)</label>
+                    <input id="demo-amount" name="amount" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter ₹{{ payment.amount }}" aria-describedby="demo-amount-help" required>
+                    <small id="demo-amount-help">Type the exact amount shown above.</small>
+                    <button class="theme-btn" type="submit">Simulate demo payment</button>
+                </form>
+            {% elif payment.status == "paid" %}
+                <p class="demo-phone-complete"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Demo payment marked complete. No money was transferred. You can close this page.</p>
+            {% else %}
+                <p>This payment link is no longer active. Return to SportSphere and check My Registrations.</p>
+            {% endif %}
+        </main>
+    </div>
+</section>
+{% endblock %}
+{% block extra_css %}
+<style>
+.demo-phone-page{min-height:60vh;background:#f4f6f8}.demo-phone-card{max-width:520px;margin:0 auto;padding:26px;background:#fff;border-radius:16px;box-shadow:0 5px 24px rgba(0,0,0,.08)}.demo-phone-warning{padding:12px;border-radius:8px;background:#fff3cd;color:#7a3e00;font-weight:700}.demo-phone-card h2{margin-top:20px}.demo-phone-amount{font-size:20px;font-weight:800}.demo-phone-card form{display:grid;gap:12px;margin-top:24px}.demo-phone-card input,.demo-phone-card input:focus{width:100%;min-height:52px;padding:12px;border:1px solid #d0d5dd;border-radius:8px;background:#fff;color:#182033!important;-webkit-text-fill-color:#182033!important;font-size:20px;caret-color:#182033}.demo-phone-card input::placeholder{color:#667085!important;-webkit-text-fill-color:#667085!important;opacity:1}.demo-phone-card input:focus{border-color:#ff4c00;box-shadow:0 0 0 3px rgba(255,76,0,.14)}.demo-phone-card small{color:#667085}.demo-phone-card .theme-btn{width:100%;text-align:center}.demo-phone-complete{margin-top:20px;padding:14px;border-radius:8px;background:#ecfdf3;color:#067647;font-weight:700}
+</style>
+{% endblock %}

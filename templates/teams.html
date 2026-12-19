@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="breadcrumb-section bg-cover">
+    <div class="container">
+        <div class="breadcrumb-content text-center">
+            <h1 class="breadcrumb-title text-white">Sports Teams</h1>
+            <ul class="breadcrumb-list">
+                <li><a href="{% url 'home' %}">Home</a></li>
+                <li><i class="fa-solid fa-chevron-right"></i></li>
+                <li class="active">Teams</li>
+            </ul>
+        </div>
+    </div>
+</section>
+<section class="section-padding team-page p-5{% if profile.role == 'captain' %} captain-workspace{% endif %}">
+    <div class="container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-{{ message.tags }}{% endif %}" role="status" data-site-flash>{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        <div class="team-page-heading">
+            <div>
+                <h2>{% if profile.role == "captain" %}Your teams{% else %}Find your team{% endif %}</h2>
+                {% if profile.role != "captain" %}<p>Explore teams by sport and send a request to join.</p>{% endif %}
+            </div>
+        </div>
+
+        {% if profile.role == "captain" %}
+            <div class="team-create-card">
+                <h3>Create a team</h3>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="{{ form.name.id_for_label }}">Team name</label>
+                            {{ form.name }}{{ form.name.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.sport.id_for_label }}">Sport</label>
+                            {{ form.sport }}{{ form.sport.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.location.id_for_label }}">Location</label>
+                            {{ form.location }}{{ form.location.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.coach_name.id_for_label }}">Coach</label>
+                            {{ form.coach_name }}{{ form.coach_name.errors }}
+                        </div>
+                        <div class="col-md-6">
+                            <label for="{{ form.logo.id_for_label }}">Team logo (optional, max 5 MB)</label>
+                            {{ form.logo }}{{ form.logo.errors }}
+                        </div>
+                        <div class="col-12">
+                            <label for="{{ form.description.id_for_label }}">About the team</label>
+                            {{ form.description }}{{ form.description.errors }}
+                        </div>
+                    </div>
+                    <button type="submit" class="theme-btn mt-3">Create Team</button>
+                </form>
+            </div>
+        {% endif %}
+
+        <div class="row g-4 mt-2">
+            {% for team in teams %}
+                <div class="col-md-6 col-xl-4">
+                    <article class="team-list-card">
+                        {% if team.logo %}
+                            <img class="team-list-logo" src="{{ team.logo.url }}" alt="{{ team.name }} logo">
+                        {% else %}
+                            <div class="team-list-logo team-list-logo-placeholder"><i class="fa-solid fa-people-group"></i></div>
+                        {% endif %}
+                        <div class="team-list-details">
+                            <span class="team-sport">{{ team.get_sport_display }}</span>
+                            <h3>{{ team.name }}</h3>
+                            <p>Captain: {{ team.captain.full_name }}</p>
+                            <p>{{ team.location|default:"Location not set" }}</p>
+                            <a class="theme-btn" href="{% url 'team_detail' team.id %}">View team</a>
+                        </div>
+                    </article>
+                </div>
+            {% empty %}
+                <div class="col-12"><div class="team-empty-state">No teams yet. Captains can create the first team.</div></div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .team-page { background: #f7f8fa; }
+    .team-page-heading { margin-bottom: 24px; }
+    .team-page-heading h2 { margin-bottom: 6px; }
+    .team-create-card, .team-list-card, .team-empty-state { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 5px 25px rgba(0,0,0,.06); }
+    .team-create-card { margin-bottom: 24px; }
+    .team-create-card label { display: block; margin-bottom: 6px; font-weight: 600; }
+    .team-create-card input, .team-create-card select, .team-create-card textarea { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #ddd; border-radius: 8px; color: #1f2937; -webkit-text-fill-color: #1f2937; background-color: #fff; }
+    .team-create-card input:focus, .team-create-card select:focus, .team-create-card textarea:focus { color: #1f2937; -webkit-text-fill-color: #1f2937; }
+    .team-create-card textarea { min-height: 90px; }
+    .team-create-card ul { color: #b42318; padding-left: 18px; margin: 4px 0 0; }
+    .team-list-card { height: 100%; display: flex; gap: 18px; align-items: flex-start; }
+    .team-list-logo { width: 74px; height: 74px; border-radius: 14px; object-fit: cover; flex: 0 0 auto; }
+    .team-list-logo-placeholder { display: flex; align-items: center; justify-content: center; background: #fff0e9; color: #ff4c00; font-size: 26px; }
+    .team-sport { color: #ff4c00; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+    .team-list-details h3 { margin: 4px 0; font-size: 20px; }
+    .team-list-details p { margin: 0 0 4px; color: #777; }
+    .team-list-details .theme-btn { margin-top: 12px; }
+    .team-empty-state { text-align: center; color: #777; }
+</style>
+{% endblock %}

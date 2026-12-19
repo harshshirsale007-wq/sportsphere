@@ -1,0 +1,54 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+<div class="page-wrapper">
+    <div class="main-content">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-{{ message.tags }}{% endif %}" role="status" data-site-flash>{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        <div class="page-title-wrapper">
+            <div class="page-title-box"><h4 class="page-title">Teams</h4></div>
+        </div>
+        <div class="card table-card">
+            <div class="card-header"><h4>Team List ({{ teams|length }})</h4></div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-styled mb-0">
+                        <thead>
+                            <tr>
+                                <th>Team</th>
+                                <th>Sport</th>
+                                <th>Captain</th>
+                                <th>Players</th>
+                                <th>Pending Requests</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for team in teams %}
+                                <tr>
+                                    <td>{{ team.name }}</td>
+                                    <td>{{ team.get_sport_display }}</td>
+                                    <td>{{ team.captain.full_name }}</td>
+                                    <td>{{ team.approved_member_count }}</td>
+                                    <td>{{ team.pending_request_count }}</td>
+                                    <td>
+                                        <form method="post" action="{% url 'admin_delete_team' team.id %}" data-confirm="Delete this team and its membership records?">
+                                            {% csrf_token %}
+                                            <button class="btn btn-sm btn-danger" type="submit">Delete</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr><td colspan="6" class="text-center">No teams have been created yet.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

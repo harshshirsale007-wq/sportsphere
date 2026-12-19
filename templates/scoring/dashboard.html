@@ -1,0 +1,39 @@
+{% extends "scoring/base.html" %}
+{% block title %}Live Scoring{% endblock %}
+{% block content %}
+<div class="organizer-dashboard organizer-overview">
+    <section class="organizer-hero">
+        <div class="organizer-hero-copy"><span class="organizer-eyebrow">Organizer-issued scoring account</span><h1>Live match scoring.</h1><p>Only the fixtures assigned to you are available.</p></div>
+        <img class="organizer-hero-athlete" src="/static/img/home-1/hero1.png" alt="" aria-hidden="true">
+    </section>
+    {% if messages %}{% for message in messages %}<div class="organizer-alert organizer-alert-{{ message.tags }}" data-site-flash>{{ message }}</div>{% endfor %}{% endif %}
+    <div class="organizer-filters">
+        <a class="organizer-filter {% if status_filter == 'all' %}is-active{% endif %}" href="?status=all">All</a>
+        <a class="organizer-filter {% if status_filter == 'scheduled' %}is-active{% endif %}" href="?status=scheduled">Upcoming</a>
+        <a class="organizer-filter {% if status_filter == 'live' %}is-active{% endif %}" href="?status=live">Live</a>
+        <a class="organizer-filter {% if status_filter == 'completed' %}is-active{% endif %}" href="?status=completed">Completed</a>
+    </div>
+    <section class="organizer-workspace">
+        <div class="organizer-workspace-heading"><div><h2>Assigned matches</h2><p>Open a fixture to control and update its live score.</p></div></div>
+        <div class="organizer-table-scroll">
+            <table class="table organizer-table"><thead><tr><th>Tournament</th><th>Fixture</th><th>Sport</th><th>Date &amp; venue</th><th>Status</th><th></th></tr></thead><tbody>
+            {% for match in matches %}
+                <tr>
+                    <td><span class="organizer-event-name">{{ match.tournament.name }}</span></td>
+                    <td>{{ match.home_team.name }} vs {{ match.away_team.name }}</td>
+                    <td>{{ match.sport|title }}</td>
+                    <td>{{ match.scheduled_at|date:"M d, Y H:i" }}<br><small>{{ match.venue|default:"Venue TBA" }}</small></td>
+                    <td><span class="status-label status-{% if match.sport == 'football' %}{% if match.status == 'completed' or match.sport_state.football_clock.phase == 'full_time' %}completed{% else %}{{ match.status }}{% endif %}{% else %}{{ match.status }}{% endif %}" data-match-winner="{% if match.winner %}true{% else %}false{% endif %}">{% if match.sport == "football" %}{% if match.status == "completed" or match.sport_state.football_clock.phase == "full_time" %}Ended{% elif match.winner %}Winner: {{ match.winner.name }}{% else %}{{ match.get_status_display }}{% endif %}{% elif match.winner %}Winner: {{ match.winner.name }}{% else %}{{ match.get_status_display }}{% endif %}</span></td>
+                    <td><a class="organizer-manage-link" href="{% url 'scoring_match' match.id %}">Open scoring <i class="fas fa-arrow-right"></i></a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6" class="organizer-empty"><i class="far fa-calendar"></i><strong>No assigned fixtures</strong><span>The tournament organizer can assign a fixture to this login.</span></td></tr>
+            {% endfor %}
+            </tbody></table>
+        </div>
+    </section>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="/static/js/match-celebration.js?v=20261203-4"></script>
+{% endblock %}

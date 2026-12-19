@@ -1,0 +1,49 @@
+<form method="post" class="scoring-async-form scoring-score-form">
+    {% csrf_token %}
+    <input id="scoring-team-id" type="hidden" name="team_id" value="{{ cricket_state.batting_team_id|default:'' }}">
+    {% if not can_record_cricket_score %}<p class="organizer-alert organizer-alert-info">Set two different batters and a bowler in <a href="#cricket-lineup-setup">player setup below</a> before recording a delivery. If a batter is out, select the incoming batter first.</p>{% endif %}
+    <div class="organizer-detail-control-row scoring-action-buttons">
+        <button class="organizer-detail-button organizer-detail-button-secondary" data-shortcut="0" name="action" value="run_0" type="submit" {% if not can_record_cricket_score %}disabled{% endif %}>0</button>
+        <button class="organizer-detail-button organizer-detail-button-secondary" data-shortcut="1" name="action" value="run_1" type="submit" {% if not can_record_cricket_score %}disabled{% endif %}>1</button>
+        <button class="organizer-detail-button organizer-detail-button-secondary" data-shortcut="2" name="action" value="run_2" type="submit" {% if not can_record_cricket_score %}disabled{% endif %}>2</button>
+        <button class="organizer-detail-button organizer-detail-button-secondary" data-shortcut="3" name="action" value="run_3" type="submit" {% if not can_record_cricket_score %}disabled{% endif %}>3</button>
+        <button class="organizer-detail-button organizer-detail-button-primary" data-shortcut="4" name="action" value="run_4" type="submit" {% if not can_record_cricket_score %}disabled{% endif %}>4</button>
+        <button class="organizer-detail-button organizer-detail-button-primary" data-shortcut="6" name="action" value="run_6" type="submit" {% if not can_record_cricket_score %}disabled{% endif %}>6</button>
+        <button class="organizer-detail-button organizer-detail-button-danger" data-shortcut="w" name="action" value="wicket" type="submit" {% if not can_record_cricket_score %}disabled{% endif %}>Wicket</button>
+        <button class="organizer-detail-button organizer-detail-button-secondary" name="action" value="wide" type="submit" {% if not can_record_cricket_score %}disabled{% endif %}>Wide</button>
+        <button class="organizer-detail-button organizer-detail-button-secondary" name="action" value="no_ball" type="submit" {% if not can_record_cricket_score %}disabled{% endif %}>No ball</button>
+        <button class="organizer-detail-button organizer-detail-button-secondary" name="action" value="bye" type="submit" {% if not can_record_cricket_score %}disabled{% endif %}>Bye</button>
+        <button class="organizer-detail-button organizer-detail-button-secondary" name="action" value="leg_bye" type="submit" {% if not can_record_cricket_score %}disabled{% endif %}>Leg bye</button>
+        <button id="start-second-innings" class="organizer-detail-button organizer-detail-button-secondary" name="action" value="start_second_innings" type="submit" {% if not can_start_second_innings %}hidden{% endif %}>Start second innings</button>
+        <button class="organizer-detail-button organizer-detail-button-danger" data-score-action="undo" data-shortcut="u" name="action" value="undo" type="submit" {% if not can_undo_score %}hidden{% endif %}>Undo last action</button>
+    </div>
+    <div class="scoring-delivery-options">
+        <div class="organizer-detail-field">
+            <label for="extra-runs">Additional runs on an extra delivery</label>
+            <select id="extra-runs" name="extra_runs">
+                {% for value in extra_run_options %}<option value="{{ value }}">{{ value }}</option>{% endfor %}
+            </select>
+            <small>Wide runs are completed runs; no-ball runs are scored off the bat. Bye and leg-bye default to 1 run; choose more if needed.</small>
+        </div>
+        <div class="organizer-detail-field">
+            <label for="wicket-type">Dismissal</label>
+            <select id="wicket-type" name="wicket_type">
+                <option value="bowled">Bowled</option>
+                <option value="caught">Caught</option>
+                <option value="lbw">LBW</option>
+                <option value="stumped">Stumped</option>
+                <option value="hit_wicket">Hit wicket</option>
+                <option value="run_out">Run out</option>
+            </select>
+        </div>
+        <div class="organizer-detail-field">
+            <label for="dismissed-batter">Batter dismissed</label>
+            <select id="dismissed-batter" name="dismissed_batter_id">
+                <option value="{{ cricket_state.striker_id }}" {% if cricket_state.striker_id %}selected{% endif %}>Striker</option>
+                <option value="{{ cricket_state.non_striker_id }}">Non-striker</option>
+            </select>
+        </div>
+    </div>
+    <p class="scoring-keyboard-hint">Quick keys: 0–6 for runs, W for wicket, U to undo. Shortcuts pause while you are typing in a field.</p>
+    <p class="scoring-innings-notice" id="scoring-innings-notice" {% if not cricket_state.innings_complete %}hidden{% endif %}>{% if cricket_state.innings_number == 2 %}The chase is complete or the innings limit is reached. Ask the organizer to submit the official result.{% else %}This innings is complete. Start the second innings.{% endif %}</p>
+</form>

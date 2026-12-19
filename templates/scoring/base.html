@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Live Scoring{% endblock %} | SportSphere</title>
+    <link rel="stylesheet" href="/static/admin/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/static/admin/css/font-awesome.min.css">
+    <link rel="stylesheet" href="/static/admin/css/style.css">
+    <link rel="stylesheet" href="/static/css/organizer-dashboard.css?v=20261204-1">
+    <link rel="stylesheet" href="/static/css/cricket-scoreboard.css?v=20261203-4">
+    <link rel="stylesheet" href="/static/css/scoring-match.css?v=20261209-2">
+    <link rel="stylesheet" href="/static/css/site-confirm-dialog.css?v=20261201-2">
+</head>
+<body class="organizer-app">
+<div class="organizer-shell">
+    <aside class="organizer-sidebar">
+        <a href="{% url 'scoring_matches_dashboard' %}" class="organizer-brand"><strong class="sportsphere-wordmark">SportSphere</strong><span>LIVE SCORING</span></a>
+        <nav class="organizer-nav" aria-label="Scoring navigation">
+            <span class="organizer-nav-label">WORKSPACE</span>
+            <a class="organizer-nav-link is-active" href="{% url 'scoring_matches_dashboard' %}"><i class="fas fa-stopwatch"></i><span>Assigned matches</span></a>
+            <a class="organizer-nav-link" href="{% url 'match_list' %}"><i class="fas fa-futbol"></i><span>Public matches</span></a>
+        </nav>
+        <div class="organizer-sidebar-footer"><span class="organizer-live-dot"></span><span>Scoring workspace</span></div>
+    </aside>
+    <div class="organizer-main">
+        <header class="organizer-topbar">
+            <div class="organizer-breadcrumb"><span>SPORTSPHERE</span><i class="fas fa-chevron-right"></i><strong>Live scoring</strong></div>
+            <div class="organizer-user-menu"><span class="organizer-user-avatar">{{ profile.full_name|first|upper }}</span><span class="organizer-user-name">{{ profile.full_name }}</span><a href="{% url 'logout' %}" class="organizer-signout" aria-label="Log out"><i class="fas fa-arrow-right-from-bracket"></i><span>Log out</span></a></div>
+        </header>
+        <main class="organizer-content">{% block content %}{% endblock %}</main>
+    </div>
+</div>
+<script src="/static/admin/js/jquery.min.js"></script>
+<script src="/static/admin/js/bootstrap.min.js"></script>
+{% include "partials/confirmation_dialog.html" %}
+<script src="/static/js/site-confirm-dialog.js?v=20261201-2"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

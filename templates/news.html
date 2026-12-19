@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="breadcrumb-section bg-cover">
+    <div class="container">
+        <div class="breadcrumb-content text-center">
+            <h1 class="breadcrumb-title">Live Sports News</h1>
+        </div>
+    </div>
+</section>
+<section class="section-padding news-page">
+    <div class="container">
+        {% if live_articles %}
+        <div class="live-news-heading">
+            <div>
+                <span class="live-dot"></span>
+                <strong>Live sports headlines</strong>
+            </div>
+            <small>Updated automatically every 30 minutes</small>
+        </div>
+        <div class="row g-4">
+            {% for article in live_articles %}
+            <div class="col-md-6 col-lg-4">
+                <article class="news-card">
+                    {% if article.image_url %}
+                    <a class="news-image-wrap" href="{{ article.url }}" target="_blank" rel="noopener noreferrer">
+                        <img src="{{ article.image_url }}" alt="{{ article.title }}" loading="lazy" referrerpolicy="no-referrer">
+                        <span class="news-image-tag">{{ article.category }}</span>
+                    </a>
+                    {% else %}
+                    <div class="news-image-wrap news-image-placeholder">
+                        <i class="fa-solid fa-trophy"></i>
+                        <span class="news-image-tag">{{ article.category }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="news-card-top">
+                        <span>{{ article.category }}</span>
+                        <small>{{ article.published_at|timesince }} ago</small>
+                    </div>
+                    <h3><a href="{{ article.url }}" target="_blank" rel="noopener noreferrer">{{ article.title }}</a></h3>
+                    <p>{{ article.summary|truncatewords:32 }}</p>
+                    <div class="news-actions">
+                        <a class="news-source" href="{{ article.url }}" target="_blank" rel="noopener noreferrer">
+                            Read story <i class="fa-solid fa-arrow-up-right"></i>
+                        </a>
+                        <a class="news-video" href="{{ article.video_url }}" target="_blank" rel="noopener noreferrer">
+                            <i class="fa-solid fa-circle-play"></i> Highlights
+                        </a>
+                    </div>
+                </article>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="news-card text-center">
+            <h2>Live news is temporarily unavailable</h2>
+            <p>Please refresh in a few minutes. SportSphere will retry the live feed automatically.</p>
+        </div>
+        {% endif %}
+
+        {% if articles %}
+        <div class="live-news-heading platform-news-heading">
+            <div><strong>SportSphere announcements</strong></div>
+        </div>
+        <div class="row g-4">
+            {% for article in articles %}
+            <div class="col-md-6 col-lg-4">
+                <article class="news-card platform-news-card">
+                    <span>{{ article.get_sport_display|default:"SportSphere" }} · {{ article.published_at|date:"M d, Y" }}</span>
+                    <h3>{{ article.title }}</h3>
+                    <p>{{ article.summary|linebreaksbr }}</p>
+                    {% if article.author %}<small>By {{ article.author.full_name }}</small>{% endif %}
+                </article>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+{% block extra_css %}
+<style>
+.news-page{background:#f7f8fa}
+.live-news-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;color:#11182f}
+.live-news-heading>div{display:flex;align-items:center;gap:10px}
+.live-news-heading small{color:#69708a}
+.live-dot{width:10px;height:10px;border-radius:50%;background:#ff4c00;box-shadow:0 0 0 5px rgba(255,76,0,.12)}
+.platform-news-heading{margin-top:40px;padding-top:32px;border-top:1px solid #e4e6ed}
+.news-card{height:100%;padding:24px;background:#fff;border:1px solid #edf0f5;border-radius:14px;box-shadow:0 8px 28px rgba(12,18,48,.06)}
+.news-card{overflow:hidden}
+.news-image-wrap{position:relative;display:block;height:190px;margin:-24px -24px 18px;overflow:hidden;background:linear-gradient(135deg,#11182f,#27315f)}
+.news-image-wrap img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+.news-card:hover .news-image-wrap img{transform:scale(1.04)}
+.news-image-placeholder{display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.22);font-size:72px}
+.news-image-tag{position:absolute;left:16px;bottom:14px;color:#fff!important;background:#ff4c00;border-radius:999px;padding:7px 10px}
+.news-card-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.news-card span{color:#ff4c00;text-transform:uppercase;font-weight:800;font-size:12px}
+.news-card small{color:#69708a}
+.news-card h3{margin:16px 0 12px;font-size:21px;line-height:1.35}
+.news-card h3 a{color:#11182f}
+.news-card h3 a:hover{color:#ff4c00}
+.news-card p{color:#5f6679;line-height:1.7}
+.news-source{display:inline-flex;align-items:center;gap:8px;color:#11182f;font-weight:800;text-transform:uppercase;font-size:12px}
+.news-source:hover{color:#ff4c00}
+.news-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}
+.news-video{display:inline-flex;align-items:center;gap:7px;color:#e5484d;font-weight:800;font-size:12px;text-transform:uppercase}
+.news-video:hover{color:#11182f}
+.platform-news-card{border-top:3px solid #ff4c00}
+@media(max-width:575px){.live-news-heading{align-items:flex-start;flex-direction:column;gap:8px}.news-card{padding:20px}}
+</style>
+{% endblock %}

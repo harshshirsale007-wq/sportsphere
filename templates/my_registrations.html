@@ -1,0 +1,275 @@
+{% extends layout_template %}
+{% load static %}
+{% block title %}My Registrations{% endblock %}
+{% block content %}
+<section class="inner-page-hero">
+    <div class="container">
+        <a class="inner-page-back-link" href="{% url 'tournament_list' %}"><i class="fa-solid fa-arrow-left"></i> Browse tournaments</a>
+        <div class="inner-page-hero-content">
+            <div>
+                <h1>My registrations</h1>
+            </div>
+            <a class="theme-btn" href="{% url 'tournament_list' %}">Browse tournaments <i class="fa-solid fa-arrow-up-right"></i></a>
+        </div>
+    </div>
+</section>
+<section class="section-padding competition-page captain-workspace"><div class="container">
+    {% if messages %}{% for message in messages %}<div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %}" role="status" data-site-flash>{{ message }}</div>{% endfor %}{% endif %}
+    <div class="row g-4">
+        {% for registration in registrations %}
+            <div class="col-md-6"><article class="competition-card h-100">
+                <div class="d-flex justify-content-between gap-3">
+                    <div><span class="competition-kicker">{{ registration.team.get_sport_display }}</span><h2>{{ registration.tournament.name }}</h2></div>
+                    <span class="badge {% if registration.status == 'approved' %}bg-success{% elif registration.status == 'pending' %}bg-warning text-dark{% elif registration.status == 'rejected' %}bg-danger{% else %}bg-secondary{% endif %}">{{ registration.get_status_display }}</span>
+                </div>
+                {% if registration.entry_type == "singles" or registration.entry_type == "doubles" %}
+                    <p><strong>Entry:</strong> {{ registration.get_entry_type_display }}{% if registration.partner %} · Partner: {{ registration.partner.full_name }}{% endif %}</p>
+                {% else %}
+                    <p><strong>Team:</strong> <a href="{% url 'team_detail' registration.team.id %}">{{ registration.team.name }}</a></p>
+                {% endif %}
+                <p><strong>Payment:</strong> {% if registration.payment_status == "refunded" %}<span class="text-info">Refunded</span>{% elif registration.tournament.registration_fee <= 0 %}<span class="text-success">Not required</span>{% elif registration.payment_status == "paid" %}<span class="text-success">Paid</span>{% for payment in registration.payment_attempts.all %}{% if payment.status == "paid" %}{% if payment.provider_order_id|slice:":11" == "demo_order_" %} · Demo only — no money transferred{% else %} · ₹{{ payment.amount }} {{ payment.currency }}{% endif %}{% endif %}{% endfor %}{% else %}<span class="text-danger">Unpaid</span>{% endif %}</p>
+                {% if registration.partner_status == "pending" and registration.partner_id == profile.id %}<p class="registration-status-note">You have been invited to join this doubles entry. Accept before the organizer can review it.</p>{% elif registration.partner_status == "pending" %}<p class="registration-status-note">Waiting for {{ registration.partner.full_name }} to accept the doubles invitation.</p>{% elif registration.partner_status == "declined" %}<p class="registration-status-note">Your partner declined the doubles invitation.</p>{% elif registration.payment_status == "refunded" %}<p class="registration-status-note">The organizer removed this registration and refunded the entry fee.{% for payment in registration.payment_history %}{% if payment.status == "refunded" and payment.provider_order_id|slice:":11" == "demo_order_" %} Demo refund recorded only; no money was transferred.{% endif %}{% endfor %}</p>{% elif registration.withdrawal_request_status == "requested" %}<p class="registration-status-note">Withdrawal request sent · Awaiting organizer review.</p>{% elif registration.withdrawal_request_status == "declined" %}<p class="registration-status-note">Withdrawal request declined · Registration remains active.</p>{% elif registration.status == "pending" %}<p class="registration-status-note">Registration request sent · Awaiting organizer review.</p>{% elif registration.status == "approved" and registration.payment_status == "unpaid" %}<p class="registration-status-note">Your request was approved · pay the entry fee to confirm your place.</p>{% elif registration.status == "approved" %}<p class="registration-status-note">Approved · Your entry is registered.</p>{% elif registration.status == "rejected" %}<p class="registration-status-note">Registration declined.</p>{% elif registration.status == "withdrawn" %}<p class="registration-status-note">Registration withdrawn.</p>{% endif %}
+                <p class="registration-meta">{{ registration.tournament.start_date|date:"M d, Y" }} – {{ registration.tournament.end_date|date:"M d, Y" }} <span aria-hidden="true">·</span> Submitted {{ registration.registered_at|date:"M d, Y" }}</p>
+                <div class="registration-card-actions">
+                    <a class="theme-btn" href="{% url 'tournament_detail' registration.tournament.id %}">Tournament details</a>
+                {% if registration.partner_status == "pending" and registration.partner_id == profile.id %}
+                    <form method="post">
+                        {% csrf_token %}<input type="hidden" name="action" value="accept_partner"><input type="hidden" name="registration_id" value="{{ registration.id }}">
+                        <button class="btn btn-primary" type="submit">Accept doubles invitation</button>
+                    </form>
+                    <form method="post" data-confirm="Decline this doubles invitation?">
+                        {% csrf_token %}<input type="hidden" name="action" value="decline_partner"><input type="hidden" name="registration_id" value="{{ registration.id }}">
+                        <button class="btn btn-outline-secondary" type="submit">Decline</button>
+                    </form>
+                {% endif %}
+                {% if registration.payment_status == "unpaid" and registration.status == "approved" %}
+                    {% if payment_mode == "demo" %}
+                        <form method="post" action="{% url 'retry_registration_payment' registration.id %}">
+                            {% csrf_token %}<input type="hidden" name="payment_method" value="online"><button class="btn btn-primary" type="submit">Open demo QR payment · ₹{{ registration.tournament.registration_fee }}</button>
+                        </form>
+                        <button class="btn btn-outline-primary" type="button" data-open-card-modal="card-modal-{{ registration.id }}">
+                            <i class="fa-regular fa-credit-card" aria-hidden="true"></i> Pay by card
+                        </button>
+                    {% else %}
+                        <form method="post" action="{% url 'retry_registration_payment' registration.id %}">
+                            {% csrf_token %}<input type="hidden" name="payment_method" value="online">
+                            <button class="btn btn-primary" type="submit"><i class="fa-solid fa-globe" aria-hidden="true"></i> Pay online</button>
+                        </form>
+                        <form method="post" action="{% url 'retry_registration_payment' registration.id %}">
+                            {% csrf_token %}<input type="hidden" name="payment_method" value="card">
+                            <button class="btn btn-outline-primary" type="submit"><i class="fa-regular fa-credit-card" aria-hidden="true"></i> Pay by card</button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+                {% if registration.status == "pending" and registration.partner_status != "pending" or registration.status == "approved" %}
+                    {% if registration.withdrawal_request_status != "requested" %}
+                        <form method="post" data-confirm="Send a withdrawal request to the tournament organizer? If your entry fee was paid, the organizer will review and process any eligible refund.">
+                            {% csrf_token %}<input type="hidden" name="action" value="withdraw"><input type="hidden" name="registration_id" value="{{ registration.id }}">
+                            <button class="btn btn-outline-secondary" type="submit">Request withdrawal</button>
+                        </form>
+                    {% endif %}
+                {% endif %}
+                </div>
+                {% if payment_mode == "demo" and registration.payment_status == "unpaid" and registration.status == "approved" %}
+                    <div class="demo-card-modal" id="card-modal-{{ registration.id }}" hidden>
+                        <div class="demo-card-modal-backdrop" data-close-card-modal></div>
+                        <section class="demo-card-dialog" role="dialog" aria-modal="true" aria-labelledby="card-modal-title-{{ registration.id }}">
+                            <button class="demo-card-close" type="button" aria-label="Close card payment form" data-close-card-modal>&times;</button>
+                            <span class="demo-card-demo-label">DEMO ONLY · NO REAL CHARGE</span>
+                            <h3 id="card-modal-title-{{ registration.id }}">Card payment demo</h3>
+                            <p>Your card details are checked only in this browser and are never sent or saved. This is a simulation; no money will be transferred.</p>
+                            <form class="demo-card-form" method="post" action="{% url 'retry_registration_payment' registration.id %}" data-demo-card-form>
+                                {% csrf_token %}
+                                <input type="hidden" name="payment_method" value="card">
+                                <input type="hidden" name="demo_card_validated" value="1">
+                                <label for="demo-card-number-{{ registration.id }}">Card number</label>
+                                <input id="demo-card-number-{{ registration.id }}" type="text" inputmode="numeric" autocomplete="off" placeholder="1234 5678 9012 3456" maxlength="23" data-card-number required>
+                                <div class="demo-card-fields">
+                                    <div><label for="demo-card-expiry-{{ registration.id }}">Expiry date</label><input id="demo-card-expiry-{{ registration.id }}" type="text" inputmode="numeric" autocomplete="off" placeholder="MM/YY" maxlength="5" data-card-expiry required></div>
+                                    <div><label for="demo-card-cvc-{{ registration.id }}">Security code</label><input id="demo-card-cvc-{{ registration.id }}" type="password" inputmode="numeric" autocomplete="off" placeholder="CVC" maxlength="4" data-card-cvc required></div>
+                                </div>
+                                <p class="demo-card-error" role="alert" data-card-error hidden></p>
+                                <button class="btn btn-primary" type="submit" data-card-submit>Simulate card payment · ₹{{ registration.tournament.registration_fee }}</button>
+                                <div class="demo-card-processing" data-card-processing hidden role="status"><span class="demo-card-spinner" aria-hidden="true"></span> Processing demo payment…</div>
+                                <div class="demo-card-result" data-card-result hidden role="status" aria-live="polite">
+                                    <span class="demo-card-success-icon" aria-hidden="true"><svg viewBox="0 0 52 52"><path d="M14 27l8 8 17-18"></path></svg></span>
+                                    <strong>Payment complete</strong>
+                                    <span>No money was transferred. Returning to your registrations…</span>
+                                </div>
+                            </form>
+                        </section>
+                    </div>
+                {% endif %}
+            </article></div>
+        {% empty %}
+            <div class="col-12"><div class="competition-card text-center"><h2>No registrations yet</h2><p>Browse open tournaments and register one of your teams.</p><a class="theme-btn" href="{% url 'tournament_list' %}">Browse tournaments</a></div></div>
+        {% endfor %}
+    </div>
+</div></section>
+{% if payment_mode == "demo" %}
+<script>
+    document.querySelectorAll("[data-open-card-modal]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            const modal = document.getElementById(button.dataset.openCardModal);
+            modal.hidden = false;
+            modal.querySelector("[data-card-number]").focus();
+        });
+    });
+
+    document.querySelectorAll(".demo-card-modal [data-close-card-modal]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            button.closest(".demo-card-modal").hidden = true;
+        });
+    });
+
+    document.querySelectorAll("[data-card-number]").forEach(function (input) {
+        input.addEventListener("input", function () {
+            const digits = input.value.replace(/\D/g, "").slice(0, 19);
+            input.value = digits.replace(/(.{4})/g, "$1 ").trim();
+        });
+    });
+
+    document.querySelectorAll("[data-card-expiry]").forEach(function (input) {
+        input.addEventListener("input", function () {
+            const digits = input.value.replace(/\D/g, "").slice(0, 4);
+            input.value = digits.length > 2 ? digits.slice(0, 2) + "/" + digits.slice(2) : digits;
+        });
+    });
+
+    document.querySelectorAll("[data-demo-card-form]").forEach(function (form) {
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            const numberInput = form.querySelector("[data-card-number]");
+            const expiryInput = form.querySelector("[data-card-expiry]");
+            const cvcInput = form.querySelector("[data-card-cvc]");
+            const error = form.querySelector("[data-card-error]");
+            const digits = numberInput.value.replace(/\D/g, "");
+            let checksum = 0;
+            let doubleDigit = false;
+            for (let index = digits.length - 1; index >= 0; index--) {
+                let digit = Number(digits[index]);
+                if (doubleDigit) {
+                    digit *= 2;
+                    if (digit > 9) digit -= 9;
+                }
+                checksum += digit;
+                doubleDigit = !doubleDigit;
+            }
+            const expiryMatch = expiryInput.value.match(/^(0[1-9]|1[0-2])\/(\d{2})$/);
+            let expiryValid = false;
+            if (expiryMatch) {
+                const now = new Date();
+                const year = 2000 + Number(expiryMatch[2]);
+                const month = Number(expiryMatch[1]);
+                expiryValid = year > now.getFullYear() ||
+                    (year === now.getFullYear() && month >= now.getMonth() + 1);
+            }
+            const cvcValid = /^\d{3,4}$/.test(cvcInput.value);
+            if (digits.length < 12 || digits.length > 19 || checksum % 10 !== 0) {
+                error.textContent = "Enter a valid card number.";
+            } else if (!expiryValid) {
+                error.textContent = "Enter a valid expiry date in MM/YY format that has not passed.";
+            } else if (!cvcValid) {
+                error.textContent = "Enter a valid 3- or 4-digit security code.";
+            } else {
+                error.hidden = true;
+                const submitButton = form.querySelector("[data-card-submit]");
+                const processing = form.querySelector("[data-card-processing]");
+                const resultPanel = form.querySelector("[data-card-result]");
+                const entryFields = form.querySelectorAll("label, input:not([type=hidden]), .demo-card-fields");
+                submitButton.disabled = true;
+                entryFields.forEach(function (field) {
+                    field.hidden = true;
+                });
+                processing.hidden = false;
+                fetch(form.action, {
+                    method: "POST",
+                    body: new FormData(form),
+                    headers: { "X-Requested-With": "XMLHttpRequest" },
+                    credentials: "same-origin"
+                }).then(function (response) {
+                    return response.json().then(function (result) {
+                        if (!response.ok || result.status !== "paid") {
+                            throw new Error(result.message || "The demo payment could not be completed. Please try again.");
+                        }
+                        processing.hidden = true;
+                        resultPanel.hidden = false;
+                        window.setTimeout(function () {
+                            window.location.reload();
+                        }, 2200);
+                    });
+                }).catch(function (paymentError) {
+                    processing.hidden = true;
+                    entryFields.forEach(function (field) {
+                        field.hidden = false;
+                    });
+                    submitButton.disabled = false;
+                    error.textContent = paymentError.message;
+                    error.hidden = false;
+                });
+                return;
+            }
+            error.hidden = false;
+        });
+    });
+</script>
+{% endif %}
+{% endblock %}
+{% block extra_css %}
+<style>
+.competition-page{background:#f7f8fa;min-height:60vh}
+.competition-heading{margin-bottom:24px}
+.competition-card{background:#fff;border-radius:16px;padding:24px;box-shadow:0 5px 25px rgba(0,0,0,.06)}
+.competition-kicker{color:#ff4c00;text-transform:uppercase;font-size:12px;font-weight:700}
+.demo-card-modal[hidden]{display:none}
+.demo-card-modal{position:fixed;inset:0;z-index:1100;display:grid;place-items:center;padding:20px}
+.demo-card-modal-backdrop{position:absolute;inset:0;background:rgba(16,24,40,.65)}
+.demo-card-dialog{position:relative;width:min(100%,480px);max-height:90vh;overflow:auto;background:#fff;border-radius:16px;padding:28px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.demo-card-close{position:absolute;right:14px;top:8px;border:0;background:none;font-size:30px;color:#667085}
+.demo-card-demo-label{display:inline-block;padding:7px 10px;border-radius:6px;background:#fff3cd;color:#8a4b08;font-size:12px;font-weight:800}
+.demo-card-dialog h3{margin:16px 0 8px}
+.demo-card-dialog>p{color:#667085;font-size:14px}
+.demo-card-form{display:grid;gap:10px;margin-top:18px}
+.demo-card-form label{display:block;margin:0;font-weight:700;font-size:14px}
+.demo-card-form input:not([type=hidden]){
+  display:block!important;
+  width:100%!important;
+  min-height:46px!important;
+  padding:10px 12px!important;
+  border:1px solid #98a2b3!important;
+  border-radius:8px!important;
+  background:#fff!important;
+  color:#182033!important;
+  -webkit-text-fill-color:#182033!important;
+  caret-color:#182033!important;
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
+  font-size:17px!important;
+  line-height:1.4!important;
+}
+.demo-card-form input:not([type=hidden]):focus{
+  border-color:#ff4c00!important;
+  outline:3px solid rgba(255,76,0,.18)!important;
+  outline-offset:1px;
+  color:#182033!important;
+  -webkit-text-fill-color:#182033!important;
+}
+.demo-card-form input::placeholder{color:#667085!important;-webkit-text-fill-color:#667085!important;opacity:1!important}
+.demo-card-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.demo-card-error{margin:0;color:#b42318;font-size:14px}
+.demo-card-form button{margin-top:8px}
+.demo-card-processing{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;color:#157347;font-weight:700}
+.demo-card-spinner{width:20px;height:20px;border:3px solid #d1fadf;border-top-color:#12b76a;border-radius:50%;animation:demo-card-spin .7s linear infinite}
+.demo-card-result{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 8px;text-align:center;animation:demo-card-result-in .4s ease-out both}
+.demo-card-result strong{color:#067647;font-size:22px}
+.demo-card-result>span:last-child{color:#667085;font-size:14px}
+.demo-card-success-icon{display:grid;place-items:center;width:76px;height:76px;border-radius:50%;background:#ecfdf3;animation:demo-card-success-pop .55s cubic-bezier(.2,.8,.2,1.3) both}
+.demo-card-success-icon svg{width:48px;height:48px}
+.demo-card-success-icon path{fill:none;stroke:#12b76a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40;animation:demo-card-check .45s .2s ease-out forwards}
+@keyframes demo-card-result-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes demo-card-success-pop{from{transform:scale(.55)}to{transform:scale(1)}}
+@keyframes demo-card-check{to{stroke-dashoffset:0}}
+@keyframes demo-card-spin{to{transform:rotate(360deg)}}
+</style>
+{% endblock %}

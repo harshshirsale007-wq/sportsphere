@@ -1,0 +1,13 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<div class="page-wrapper"><div class="main-content">
+    {% if messages %}{% for message in messages %}<div class="alert alert-success" role="status" data-site-flash>{{ message }}</div>{% endfor %}{% endif %}
+    <div class="page-title-wrapper"><div class="page-title-box"><h4 class="page-title">Sports News</h4></div></div>
+    <div class="card mb-4"><div class="card-body"><h4>Create announcement</h4><form method="post">{% csrf_token %}<div class="row g-3">
+        <div class="col-md-8"><label>Headline</label>{{ form.title }}{{ form.title.errors }}</div><div class="col-md-4"><label>Sport</label>{{ form.sport }}{{ form.sport.errors }}</div><div class="col-12"><label>Summary</label>{{ form.summary }}{{ form.summary.errors }}</div><div class="col-12"><label>{{ form.is_published }} Publish immediately</label>{{ form.is_published.errors }}</div>
+    </div><button class="btn btn-primary mt-3" type="submit">Save announcement</button></form></div></div>
+    <div class="card table-card"><div class="card-header"><h4>Articles ({{ articles|length }})</h4></div><div class="card-body"><div class="table-responsive"><table class="table table-styled mb-0"><thead><tr><th>Title</th><th>Sport</th><th>Status</th><th>Published</th><th></th></tr></thead><tbody>
+        {% for item in articles %}<tr><td>{{ item.title }}</td><td>{{ item.get_sport_display|default:"All sports" }}</td><td>{% if item.is_published %}Published{% else %}Draft{% endif %}</td><td>{{ item.published_at|date:"M d, Y" }}</td><td><form method="post" action="{% url 'admin_delete_news' item.id %}">{% csrf_token %}<button class="btn btn-sm btn-danger" type="submit">Delete</button></form></td></tr>{% empty %}<tr><td colspan="5" class="text-center">No announcements created.</td></tr>{% endfor %}
+    </tbody></table></div></div></div>
+</div></div>
+{% endblock %}

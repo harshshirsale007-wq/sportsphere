@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Organizer Dashboard{% endblock %} | Sportsphere</title>
+    <link rel="stylesheet" href="/static/admin/css/fonts.css">
+    <link rel="stylesheet" href="/static/admin/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/static/admin/css/font-awesome.min.css">
+    <link rel="stylesheet" href="/static/admin/css/icofont.min.css">
+    <link rel="stylesheet" href="/static/admin/css/style.css">
+    {% block extra_css %}{% endblock %}
+    <link rel="stylesheet" href="/static/css/organizer-dashboard.css?v=20261204-1">
+    <link rel="stylesheet" href="/static/css/site-confirm-dialog.css?v=20261201-2">
+</head>
+<body class="organizer-app">
+    <div class="organizer-shell">
+        <aside class="organizer-sidebar">
+            <a href="{% url 'organizer_dashboard' %}" class="organizer-brand">
+                <strong class="sportsphere-wordmark">SportSphere</strong>
+                <span>TOURNAMENT OPERATIONS</span>
+            </a>
+            <nav class="organizer-nav" aria-label="Organizer navigation">
+                <span class="organizer-nav-label">WORKSPACE</span>
+                <a class="organizer-nav-link{% if active_nav != 'tournaments' and active_nav != 'registrations' %} is-active{% endif %}" href="{% url 'organizer_dashboard' %}">
+                    <i class="fas fa-chart-pie" aria-hidden="true"></i><span>Overview</span>
+                </a>
+                <a class="organizer-nav-link{% if active_nav == 'tournaments' %} is-active{% endif %}" href="{% url 'tournament_list' %}">
+                    <i class="fas fa-trophy" aria-hidden="true"></i><span>Tournament directory</span>
+                </a>
+                <a class="organizer-nav-link{% if active_nav == 'registrations' %} is-active{% endif %}" href="{% url 'organizer_registrations' %}">
+                    <i class="fas fa-user-check" aria-hidden="true"></i><span>Manage registrations</span>
+                    {% if organizer_registration_unread_count %}<span class="organizer-nav-unread" aria-label="{{ organizer_registration_unread_count }} unread registration notifications">{{ organizer_registration_unread_count }}</span>{% endif %}
+                </a>
+            </nav>
+            <div class="organizer-sidebar-footer">
+                <span class="organizer-live-dot"></span>
+                <span>Organizer workspace</span>
+            </div>
+        </aside>
+        <div class="organizer-main">
+            <header class="organizer-topbar">
+                <div class="organizer-breadcrumb"><span>SPORTSPHERE</span><i class="fas fa-chevron-right" aria-hidden="true"></i><strong>{% if active_nav == "tournaments" %}Tournament directory{% elif active_nav == "registrations" %}Registrations{% else %}Organizer{% endif %}</strong></div>
+                <div class="organizer-user-menu">
+                    <span class="organizer-user-avatar" aria-hidden="true">{{ profile.full_name|first|upper }}</span>
+                    <span class="organizer-user-name">{{ profile.full_name }}</span>
+                    <a href="{% url 'logout' %}" class="organizer-signout" aria-label="Log out">
+                        <i class="fas fa-arrow-right-from-bracket" aria-hidden="true"></i>
+                        <span>Log out</span>
+                    </a>
+                </div>
+            </header>
+            <main class="organizer-content">
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+    <script src="/static/admin/js/jquery.min.js"></script>
+    <script src="/static/admin/js/popper.min.js"></script>
+    <script src="/static/admin/js/bootstrap.min.js"></script>
+    <script src="/static/admin/js/custom.js"></script>
+    {% include "partials/confirmation_dialog.html" %}
+    <script src="/static/js/site-confirm-dialog.js?v=20261201-2"></script>
+    {% block extra_js %}{% endblock %}
+    <style>
+        .organizer-nav-link{position:relative}
+        .organizer-nav-unread{display:inline-flex;min-width:22px;height:22px;align-items:center;justify-content:center;margin-left:auto;padding:0 6px;border-radius:999px;background:#e5484d;color:#fff;font-size:12px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px #090b2b}
+        .organizer-nav-link.is-active .organizer-nav-unread{box-shadow:0 0 0 2px #171a36}
+    </style>
+</body>
+</html>

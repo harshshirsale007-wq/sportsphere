@@ -1,0 +1,91 @@
+{% if tournament_is_completed %}
+<section class="competition-card tournament-archive mb-4" aria-labelledby="tournament-archive-title">
+    <header class="tournament-archive-heading">
+        <span class="tournament-archive-mark"><i class="fas fa-trophy" aria-hidden="true"></i></span>
+        <div>
+            <span class="tournament-archive-kicker">Official tournament record</span>
+            <h2 id="tournament-archive-title">Tournament completed</h2>
+            <p>Final results and top cricket performances are preserved below.</p>
+        </div>
+    </header>
+
+    <div class="tournament-champion-grid">
+        {% for champion in tournament_champions %}
+            <article class="tournament-champion-card">
+                <span class="tournament-champion-sport">{{ champion.sport_display }} champion</span>
+                <strong>{{ champion.winner.name }}</strong>
+                <span class="tournament-champion-result">
+                    {{ champion.winner_score }} – {{ champion.runner_up_score }} vs {{ champion.runner_up.name }}
+                </span>
+            </article>
+        {% empty %}
+            <p class="tournament-archive-empty">The tournament is marked complete, but no final result has been recorded.</p>
+        {% endfor %}
+    </div>
+
+    <section class="tournament-analysis" aria-labelledby="tournament-analysis-title">
+        <h3 id="tournament-analysis-title">Tournament analysis</h3>
+        <p class="tournament-analysis-count">{{ completed_match_count }} completed match{{ completed_match_count|pluralize }}</p>
+        {% for champion in tournament_champions %}
+            <p><strong>{{ champion.sport_display }} final:</strong> {{ champion.winner.name }} defeated {{ champion.runner_up.name }}, {{ champion.winner_score }}–{{ champion.runner_up_score }}.{% if champion.result_summary %} {{ champion.result_summary }}.{% endif %}</p>
+        {% endfor %}
+        {% if top_run_scorers %}
+            <p><strong>Leading run-scorer:</strong> {{ top_run_scorers.0.player.full_name }} with {{ top_run_scorers.0.runs }} runs.</p>
+        {% endif %}
+        {% if top_bowlers %}
+            <p><strong>Leading bowler:</strong> {{ top_bowlers.0.player.full_name }} with {{ top_bowlers.0.wickets }} wickets.</p>
+        {% endif %}
+    </section>
+
+    {% if has_cricket_stats %}
+        <div class="tournament-leaderboard-grid">
+            <section class="tournament-leaderboard-card" aria-labelledby="top-run-scorers-title">
+                <h3 id="top-run-scorers-title"><i class="fas fa-baseball-ball" aria-hidden="true"></i> Top 5 run-scorers</h3>
+                {% if top_run_scorers %}
+                    <div class="table-responsive">
+                        <table class="table tournament-archive-table">
+                            <thead><tr><th>#</th><th>Player</th><th>Runs</th></tr></thead>
+                            <tbody>
+                                {% for scorer in top_run_scorers %}
+                                    <tr>
+                                        <td>{{ forloop.counter }}</td>
+                                        <td><strong>{{ scorer.player.full_name }}</strong></td>
+                                        <td>{{ scorer.runs }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="tournament-archive-empty">No batting figures were recorded.</p>
+                {% endif %}
+            </section>
+
+            <section class="tournament-leaderboard-card" aria-labelledby="top-bowlers-title">
+                <h3 id="top-bowlers-title"><i class="fas fa-bullseye" aria-hidden="true"></i> Top 3 bowlers</h3>
+                {% if top_bowlers %}
+                    <div class="table-responsive">
+                        <table class="table tournament-archive-table">
+                            <thead><tr><th>#</th><th>Player</th><th>Wickets</th><th>Overs</th><th>Runs</th><th>Economy</th></tr></thead>
+                            <tbody>
+                                {% for bowler in top_bowlers %}
+                                    <tr>
+                                        <td>{{ forloop.counter }}</td>
+                                        <td><strong>{{ bowler.player.full_name }}</strong></td>
+                                        <td>{{ bowler.wickets }}</td>
+                                        <td>{{ bowler.overs }}</td>
+                                        <td>{{ bowler.runs_conceded }}</td>
+                                        <td>{{ bowler.economy }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="tournament-archive-empty">No bowling figures were recorded.</p>
+                {% endif %}
+            </section>
+        </div>
+    {% endif %}
+</section>
+{% endif %}

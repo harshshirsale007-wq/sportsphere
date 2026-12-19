@@ -1,0 +1,351 @@
+{% extends "scoring/base.html" %}
+{% block title %}{{ match.home_team.name }} vs {{ match.away_team.name }}{% endblock %}
+{% block content %}
+<div class="organizer-tournament-detail scoring-match-page" id="scoring-match"
+    data-score-url="{% url 'match_score_api' match.id %}"
+    data-home-team-id="{{ match.home_team_id }}"
+    data-away-team-id="{{ match.away_team_id }}"
+    data-home-team-name="{{ match.home_team.name }}"
+    data-away-team-name="{{ match.away_team.name }}"
+    data-sport="{{ sport }}">
+    {% if sport == "football" %}
+    <header class="football-staff-page-header">
+        <a class="organizer-detail-back" href="{% url 'scoring_matches_dashboard' %}"><i class="fas fa-arrow-left"></i> Assigned matches</a>
+        <div><span class="organizer-eyebrow">{{ match.tournament.name }} · Football</span><h1>Match centre</h1>{% if match.tournament.format == "group_knockout" %}<a class="organizer-detail-button organizer-detail-button-secondary" href="{% url 'tournament_detail' match.tournament_id %}">Standings &amp; knockout selection</a>{% endif %}</div>
+    </header>
+    <section class="football-staff-scoreboard" aria-label="Football match score">
+        <div class="football-staff-scoreboard-top">
+            <div><span class="football-staff-scoreboard-kicker">Official match scoring</span><p>{{ match.round_name|default:"Football fixture" }}</p></div>
+            <span class="status-label status-{% if football_finished %}completed{% else %}{{ match.status }}{% endif %}" id="match-status" data-match-winner="{% if football_winner %}true{% else %}false{% endif %}">{% if match.status == "live" and not football_finished %}LIVE{% else %}{{ match_display_status }}{% endif %}</span>
+        </div>
+        <div class="football-staff-scoreline">
+            <div class="football-staff-team{% if football_winner and football_winner.id == match.home_team.id %} is-winner{% endif %}" data-football-team="home">
+                {% if match.home_team.logo %}<img src="{{ match.home_team.logo.url }}" alt="">{% else %}<span class="football-staff-team-mark">{{ match.home_team.name|slice:":1"|upper }}</span>{% endif %}
+                <strong>{{ match.home_team.name }}</strong>
+                <span class="football-staff-winner-badge" data-football-winner-badge {% if not football_winner or football_winner.id != match.home_team.id %}hidden{% endif %}>{% if match.status == "completed" %}Winner{% else %}Leading{% endif %}</span>
+            </div>
+            <div class="football-staff-score">
+                <div><strong id="home-score">{{ match.home_score }}</strong><span>–</span><strong id="away-score">{{ match.away_score }}</strong></div>
+                <small id="status-copy">{% if match.status == "live" and not football_finished %}LIVE{% else %}{{ match_display_status }}{% endif %}</small>
+            </div>
+            <div class="football-staff-team{% if football_winner and football_winner.id == match.away_team.id %} is-winner{% endif %}" data-football-team="away">
+                {% if match.away_team.logo %}<img src="{{ match.away_team.logo.url }}" alt="">{% else %}<span class="football-staff-team-mark">{{ match.away_team.name|slice:":1"|upper }}</span>{% endif %}
+                <strong>{{ match.away_team.name }}</strong>
+                <span class="football-staff-winner-badge" data-football-winner-badge {% if not football_winner or football_winner.id != match.away_team.id %}hidden{% endif %}>{% if match.status == "completed" %}Winner{% else %}Leading{% endif %}</span>
+            </div>
+        </div>
+        <div class="football-staff-result{% if football_winner %} has-winner{% endif %}" data-football-result data-match-winner="{% if football_winner %}true{% else %}false{% endif %}" role="status" {% if not football_finished %}hidden{% endif %}>
+            <span data-football-result-label>{% if football_finished and football_winner %}{% if match.status == "completed" %}Full-time winner{% else %}Full-time leader · official result pending{% endif %}{% elif football_finished %}{% if match.status == "completed" %}Full-time result{% else %}Full-time · official result pending{% endif %}{% endif %}</span>
+            <strong data-football-result-message>{% if football_finished and football_winner %}{% if match.status == "completed" %}{{ football_winner.name }} wins!{% else %}{{ football_winner.name }} leads at full-time{% endif %}{% elif football_finished %}{% if match.status == "completed" %}Match drawn{% else %}Level at full-time{% endif %}{% endif %}</strong>
+        </div>
+        <div class="football-staff-scoreboard-footer"><span><i class="far fa-calendar"></i> {{ match.scheduled_at|date:"M d, Y · H:i" }}</span><span><i class="fas fa-map-marker-alt"></i> {{ match.venue|default:"Venue TBA" }}</span></div>
+    </section>
+    {% else %}
+    <header class="organizer-detail-header">
+        <div><a class="organizer-detail-back" href="{% url 'scoring_matches_dashboard' %}"><i class="fas fa-arrow-left"></i> Assigned matches</a><span class="organizer-eyebrow">{{ match.tournament.name }} · {{ sport|title }}</span><div class="organizer-detail-title-row"><h1>{{ match.home_team.name }} vs {{ match.away_team.name }}</h1><span class="status-label status-{{ match.status }}" id="match-status" data-match-winner="{% if match.winner %}true{% else %}false{% endif %}">{{ match_display_status }}</span></div><p>{{ match.scheduled_at|date:"M d, Y H:i" }} · {{ match.venue|default:"Venue TBA" }} · {{ match.round_name }}</p></div>
+    </header>
+    {% endif %}
+    {% if messages %}{% for message in messages %}<div class="organizer-alert organizer-alert-{{ message.tags }}" data-site-flash>{{ message }}</div>{% endfor %}{% endif %}
+    {% if sport == "cricket" %}
+        {% include "partials/cricket_scoreboard.html" %}
+    {% elif sport != "football" %}
+        <section class="organizer-detail-summary">
+            <article class="organizer-detail-stat"><span><small>{{ match.home_team.name }}</small><strong id="home-score">{{ match.home_score }}</strong></span></article>
+            <article class="organizer-detail-stat"><span><small>{{ match.away_team.name }}</small><strong id="away-score">{{ match.away_score }}</strong></span></article>
+            <article class="organizer-detail-stat"><span><small>Match status</small><strong id="status-copy">{{ match_display_status }}</strong></span></article>
+        </section>
+        {% if set_sport_state %}
+        <section class="organizer-detail-card scoring-set-card">
+            <header class="organizer-detail-card-heading">
+                <span class="organizer-detail-card-icon"><i class="fas fa-layer-group"></i></span>
+                <div><h2>{{ sport|title }} set score</h2><p>{{ sport_rule_summary }}</p></div>
+            </header>
+            <div class="organizer-detail-card-body">
+                {% if sport == "tennis" %}
+                    <div class="organizer-detail-summary">
+                        <article class="organizer-detail-stat"><span><small>{{ match.home_team.name }} games</small><strong id="set-home-games">{{ set_sport_state.current.home_games }}</strong></span></article>
+                        <article class="organizer-detail-stat"><span><small>{{ match.away_team.name }} games</small><strong id="set-away-games">{{ set_sport_state.current.away_games }}</strong></span></article>
+                        <article class="organizer-detail-stat"><span><small>Sets</small><strong id="sets-score">{{ set_sport_state.sets_home }}–{{ set_sport_state.sets_away }}</strong></span></article>
+                    </div>
+                {% else %}
+                    <div class="organizer-detail-summary">
+                        <article class="organizer-detail-stat"><span><small>{{ match.home_team.name }} points</small><strong id="set-home-points">{{ set_sport_state.current.home }}</strong></span></article>
+                        <article class="organizer-detail-stat"><span><small>{{ match.away_team.name }} points</small><strong id="set-away-points">{{ set_sport_state.current.away }}</strong></span></article>
+                        <article class="organizer-detail-stat"><span><small>Sets won</small><strong id="sets-score">{{ set_sport_state.sets_home }}–{{ set_sport_state.sets_away }}</strong></span></article>
+                    </div>
+                {% endif %}
+                {% if set_sport_state.completed_sets or set_sport_state.sets %}
+                    <p class="mb-0"><small>Completed sets: {% for set in set_sport_state.completed_sets %}{{ set.home }}–{{ set.away }}{% if not forloop.last %}, {% endif %}{% endfor %}{% for set in set_sport_state.sets %}{{ set.home }}–{{ set.away }}{% if not forloop.last %}, {% endif %}{% endfor %}</small></p>
+                {% endif %}
+            </div>
+        </section>
+        {% elif sport == "basketball" %}
+        <section class="organizer-detail-card scoring-period-card">
+            <header class="organizer-detail-card-heading">
+                <span class="organizer-detail-card-icon"><i class="fas fa-clock"></i></span>
+                <div><h2>Basketball period</h2><p>{{ sport_rule_summary }}</p></div>
+            </header>
+            <div class="organizer-detail-card-body">
+                <strong id="basketball-period">{% if basketball_state.overtime %}Overtime {{ basketball_state.overtime }}{% else %}Quarter {{ basketball_state.period|default:'1' }}{% endif %}</strong>
+            </div>
+        </section>
+        {% endif %}
+    {% endif %}
+    <div class="organizer-detail-content" id="scoring-dashboard-tools" {% if match.status == "completed" %}hidden{% endif %}>
+        <div class="organizer-detail-primary">
+            <section class="organizer-detail-card scoring-live-score-card">
+                <header class="organizer-detail-card-heading"><span class="organizer-detail-card-icon"><i class="fas fa-plus-circle"></i></span><div><h2>{% if sport == "cricket" %}Player setup{% else %}{{ sport|title }} live score{% endif %}</h2><p>{% if sport == "cricket" %}Choose the batting team, batters, and bowler for the innings.{% elif sport == "football" %}Record the scorer, goal type, and match minute; manage the clock below.{% else %}Enter match events and update the live score.{% endif %}</p></div></header>
+                <div class="organizer-detail-card-body">
+                    {% if sport == "cricket" %}
+                    <form method="post" id="cricket-lineup-setup" class="mb-4 scoring-lineup-form scoring-async-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="set_cricket_players">
+                        <h3>Innings and player roles</h3>
+                        <p id="cricket-lineup-prompt" class="organizer-alert organizer-alert-info" role="status" hidden></p>
+                        <div class="organizer-detail-form-grid">
+                            <div class="organizer-detail-field">
+                                <label for="batting-team">Batting team</label>
+                                <select id="batting-team" name="batting_team_id" required>
+                                    <option value="">Select batting team</option>
+                                    <option value="{{ match.home_team.id }}" {% if cricket_state.batting_team_id == match.home_team.id %}selected{% endif %}>{{ match.home_team.name }}</option>
+                                    <option value="{{ match.away_team.id }}" {% if cricket_state.batting_team_id == match.away_team.id %}selected{% endif %}>{{ match.away_team.name }}</option>
+                                </select>
+                            </div>
+                            <div class="organizer-detail-field"><label>Bowling team</label><input id="bowling-team-display" type="text" readonly value="{% if cricket_state.bowling_team_id == match.home_team.id %}{{ match.home_team.name }}{% elif cricket_state.bowling_team_id == match.away_team.id %}{{ match.away_team.name }}{% else %}Choose batting team first{% endif %}"></div>
+                            <div class="organizer-detail-field">
+                                <label for="striker">Striker</label>
+                                <select id="striker" name="striker_id" required>
+                                    <option value="">Select striker</option>
+                                    {% for player in home_players %}<option value="{{ player.id }}" data-team-id="{{ match.home_team.id }}" {% if cricket_state.striker_id == player.id %}selected{% endif %}>{{ player.full_name }}</option>{% endfor %}
+                                    {% for player in away_players %}<option value="{{ player.id }}" data-team-id="{{ match.away_team.id }}" {% if cricket_state.striker_id == player.id %}selected{% endif %}>{{ player.full_name }}</option>{% endfor %}
+                                </select>
+                            </div>
+                            <div class="organizer-detail-field">
+                                <label for="non-striker">Non-striker</label>
+                                <select id="non-striker" name="non_striker_id" required>
+                                    <option value="">Select non-striker</option>
+                                    {% for player in home_players %}<option value="{{ player.id }}" data-team-id="{{ match.home_team.id }}" {% if cricket_state.non_striker_id == player.id %}selected{% endif %}>{{ player.full_name }}</option>{% endfor %}
+                                    {% for player in away_players %}<option value="{{ player.id }}" data-team-id="{{ match.away_team.id }}" {% if cricket_state.non_striker_id == player.id %}selected{% endif %}>{{ player.full_name }}</option>{% endfor %}
+                                </select>
+                            </div>
+                            <div class="organizer-detail-field">
+                                <label for="bowler">Bowler</label>
+                                <select id="bowler" name="bowler_id" required>
+                                    <option value="">Select bowler</option>
+                                    {% for player in home_players %}<option value="{{ player.id }}" data-team-id="{{ match.home_team.id }}" {% if cricket_state.bowler_id == player.id %}selected{% endif %}>{{ player.full_name }}</option>{% endfor %}
+                                    {% for player in away_players %}<option value="{{ player.id }}" data-team-id="{{ match.away_team.id }}" {% if cricket_state.bowler_id == player.id %}selected{% endif %}>{{ player.full_name }}</option>{% endfor %}
+                                </select>
+                            </div>
+                            <div class="organizer-detail-field">
+                                <label for="innings-overs">Overs per innings</label>
+                                <input id="innings-overs" name="overs_limit" type="number" min="1" max="50" value="{{ cricket_state.overs_limit|default:'20' }}" required>
+                            </div>
+                        </div>
+                        <button class="organizer-detail-button organizer-detail-button-primary mt-3" type="submit">Save batting and bowling lineup</button>
+                        <p class="mt-2 mb-0"><small>After a wicket or completed over, choose the incoming batter or next bowler above and save the lineup. Each bowler may bowl up to <b id="bowler-over-cap">{{ max_bowler_overs }}</b> overs and cannot bowl consecutive overs.</small></p>
+                    </form>
+                    {% endif %}
+                    {% if sport != "cricket" %}
+                    {% if sport == "football" %}
+                        <div class="football-goal-entry-grid">
+                            {% for scoring_team, opposing_team, players, opposing_players, side in football_goal_sides %}
+                            <form method="post" class="scoring-async-form scoring-score-form football-goal-entry-card football-goal-entry-{{ side }}" data-football-goal-form data-credited-team-id="{{ scoring_team.id }}" data-opposing-team-id="{{ opposing_team.id }}" {% if not can_record_football_goal %}hidden{% endif %}>
+                                {% csrf_token %}
+                                <input type="hidden" name="team_id" value="{{ scoring_team.id }}">
+                                <header class="football-goal-entry-heading">
+                                    {% if scoring_team.logo %}<img src="{{ scoring_team.logo.url }}" alt="">{% else %}<span>{{ scoring_team.name|slice:":1"|upper }}</span>{% endif %}
+                                    <div><small>Goal for</small><h3>{{ scoring_team.name }}</h3></div>
+                                </header>
+                                <div class="organizer-detail-form-grid football-goal-fields">
+                                    <div class="organizer-detail-field">
+                                        <label for="football-goal-type-{{ side }}">Goal type</label>
+                                        <select id="football-goal-type-{{ side }}" name="goal_type" required>
+                                            <option value="goal">Goal</option>
+                                            <option value="penalty">Penalty goal</option>
+                                            <option value="own_goal">Own goal</option>
+                                        </select>
+                                    </div>
+                                    <div class="organizer-detail-field">
+                                        <label for="football-goal-scorer-{{ side }}">Goal scorer</label>
+                                        <select id="football-goal-scorer-{{ side }}" name="scorer_id" required>
+                                            <option value="">Select player</option>
+                                            {% for player in players %}<option value="{{ player.id }}" data-team-id="{{ scoring_team.id }}">{{ player.full_name }}</option>{% endfor %}
+                                            {% for player in opposing_players %}<option value="{{ player.id }}" data-team-id="{{ opposing_team.id }}">{{ player.full_name }}</option>{% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="organizer-detail-field football-goal-minute-field">
+                                        <label for="football-goal-minute-{{ side }}">Match minute</label>
+                                        <input id="football-goal-minute-{{ side }}" name="minute" type="text" placeholder="e.g. 45+2" maxlength="6" required>
+                                    </div>
+                                </div>
+                                <div class="organizer-detail-control-row scoring-action-buttons">
+                                    <button class="organizer-detail-button organizer-detail-button-primary football-record-goal-button" data-shortcut="{% if side == 'home' %}g{% else %}a{% endif %}" name="action" value="football_goal" type="submit">Record goal for {{ scoring_team.name }}</button>
+                                </div>
+                            </form>
+                            {% endfor %}
+                        </div>
+                        <p class="football-goal-entry-help mb-0"><small>For an own goal, choose the team receiving the goal; select the opposing player as the scorer. Quick keys: G for home, A for away.</small></p>
+                        <form method="post" class="scoring-async-form football-undo-form">
+                            {% csrf_token %}
+                            <div class="organizer-detail-control-row scoring-action-buttons">
+                                <button class="organizer-detail-button organizer-detail-button-danger" data-score-action="undo" data-shortcut="u" name="action" value="undo" type="submit" formnovalidate {% if not can_undo_score %}hidden{% endif %}>Undo last action</button>
+                            </div>
+                        </form>
+                        <p class="organizer-alert organizer-alert-info" role="status" data-football-goal-lock-notice {% if can_record_football_goal %}hidden{% endif %}>{{ football_goal_lock_message }}</p>
+                    {% else %}
+                    <form method="post" class="scoring-async-form scoring-score-form">
+                        {% csrf_token %}
+                        <div class="organizer-detail-field">
+                            <label for="scoring-team">Team</label>
+                            <select id="scoring-team" name="team_id">
+                                <option value="{{ match.home_team.id }}">{{ match.home_team.name }}</option>
+                                <option value="{{ match.away_team.id }}">{{ match.away_team.name }}</option>
+                            </select>
+                        </div>
+                        <div class="organizer-detail-control-row scoring-action-buttons">
+                            {% for score_action in sport_scoring_actions %}
+                                <button class="organizer-detail-button organizer-detail-button-primary" data-shortcut="{{ score_action.shortcut }}" name="action" value="{{ score_action.value }}" type="submit">{{ score_action.label }} +{{ score_action.points }}</button>
+                            {% endfor %}
+                            <button class="organizer-detail-button organizer-detail-button-danger" data-score-action="undo" data-shortcut="u" name="action" value="undo" type="submit" {% if not can_undo_score %}hidden{% endif %}>Undo last action</button>
+                        </div>
+                        <p class="scoring-keyboard-hint">Quick keys: {% for score_action in sport_scoring_actions %}<kbd>{{ score_action.shortcut|upper }}</kbd> {{ score_action.label }}{% if not forloop.last %} · {% endif %}{% endfor %} · <kbd>U</kbd> undo.</p>
+                    </form>
+                    {% endif %}
+                    {% endif %}
+                </div>
+            </section>
+            <section class="organizer-detail-card scoring-match-control-card">
+                <header class="organizer-detail-card-heading"><span class="organizer-detail-card-icon"><i class="fas fa-stopwatch"></i></span><div><h2>{% if sport == "football" %}Football match control{% else %}Match control{% endif %}</h2><p>{% if sport == "football" %}You control the match clock, half-time, and full-time. The organizer submits the official result.{% else %}Start, pause, resume, or restart this fixture. The organizer submits the official final result.{% endif %}</p></div></header>
+                <div class="organizer-detail-card-body">
+                    {% if not can_start_match and match.status == "scheduled" %}<p class="organizer-alert organizer-alert-info" role="status">This match can only be started on {{ match.scheduled_at|date:"M d, Y" }}.</p>{% endif %}
+                    {% if sport == "basketball" %}
+                    <form method="post" class="organizer-detail-control-row scoring-async-form mb-3">
+                        {% csrf_token %}
+                        <button class="organizer-detail-button organizer-detail-button-secondary" name="action" value="next_period" type="submit" {% if match.status != "live" %}disabled{% endif %}>Advance to next quarter/overtime</button>
+                    </form>
+                    {% endif %}
+                    <form method="post" class="organizer-detail-control-row scoring-async-form">
+                        {% csrf_token %}
+                        {% if match.status == "scheduled" %}<button class="organizer-detail-button organizer-detail-button-primary" name="action" value="start" data-match-action="start" type="submit" {% if not can_start_match %}disabled aria-disabled="true"{% endif %}>Start match</button>{% endif %}
+                        {% if sport != "football" and match.status == "live" %}<button class="organizer-detail-button organizer-detail-button-secondary" name="action" value="pause" data-match-action="pause" type="submit">Pause match</button>{% endif %}
+                        {% if match.status == "postponed" %}<button class="organizer-detail-button organizer-detail-button-secondary" name="action" value="resume" data-match-action="resume" type="submit">Resume match</button>{% endif %}
+                        {% if match.status == "live" or match.status == "postponed" %}<button class="organizer-detail-button organizer-detail-button-danger" name="action" value="restart" data-match-action="restart" type="submit">Restart match</button>{% endif %}
+                    </form>
+                    {% if sport == "football" %}
+                    <div class="football-clock-panel" data-football-clock-panel>
+                        <strong class="football-clock-display" data-football-clock-display data-elapsed-seconds="{{ football_clock.elapsed_seconds|default:0 }}" data-clock-running="{{ football_clock.running|yesno:'true,false' }}">00:00</strong>
+                        <span class="football-clock-phase" data-football-clock-phase>{{ football_clock.phase|default:"first_half"|cut:"_"|title }}</span>
+                        <form method="post" class="organizer-detail-control-row scoring-async-form football-clock-controls">
+                            {% csrf_token %}
+                            <button class="organizer-detail-button organizer-detail-button-secondary" name="action" value="football_clock_pause" data-football-clock-action="pause" type="submit" {% if match.status != "live" or not football_clock.running %}hidden{% endif %}>Pause clock</button>
+                            <button class="organizer-detail-button organizer-detail-button-secondary" name="action" value="football_clock_resume" data-football-clock-action="resume" type="submit" {% if match.status != "live" or football_clock.running or football_clock.phase == "half_time" or football_clock.phase == "full_time" %}hidden{% endif %}>Resume clock</button>
+                            <button class="organizer-detail-button organizer-detail-button-secondary" name="action" value="football_half_time" data-football-clock-action="half_time" type="submit" {% if match.status != "live" or football_clock.phase != "first_half" %}hidden{% endif %}>Half-time</button>
+                            <button class="organizer-detail-button organizer-detail-button-primary" name="action" value="football_start_second_half" data-football-clock-action="second_half" type="submit" {% if match.status != "live" or football_clock.phase != "half_time" %}hidden{% endif %}>Start second half</button>
+                            <button class="organizer-detail-button organizer-detail-button-danger" name="action" value="football_full_time" data-football-clock-action="full_time" type="submit" {% if match.status != "live" or football_clock.phase != "second_half" %}hidden{% endif %}>Full-time</button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </div>
+            </section>
+        </div>
+        <aside class="organizer-detail-aside">
+            {% if sport != "cricket" and sport != "football" %}<section class="organizer-detail-card"><header class="organizer-detail-card-heading"><div><h2>Live scoreboard</h2></div></header><div class="organizer-detail-card-body">
+                <p><strong>{{ match.home_team.name }}:</strong> <span id="home-aside">{{ match.home_score }}</span></p>
+                <p><strong>{{ match.away_team.name }}:</strong> <span id="away-aside">{{ match.away_score }}</span></p>
+                <p id="cricket-stats">{{ match.home_statistics|pprint }}</p>
+            </div></section>{% endif %}
+            <section class="organizer-detail-card scoring-history-card">
+                <header class="organizer-detail-card-heading">
+                    <span class="organizer-detail-card-icon"><i class="fas fa-bolt"></i></span>
+                    <div><h2>Recent plays</h2><p>Live scoring activity</p></div>
+                </header>
+                <div class="organizer-detail-card-body">
+                    <div class="scoring-action-history" id="scoring-action-history" aria-live="polite">
+                        {% for event in history %}
+                            <div class="scoring-history-item">
+                                <span class="scoring-history-action">{% if event.action == "undo" %}Correction · {{ event.metadata.corrected_action|default:"score"|title }}{% elif event.is_correction %}{{ event.action|title }} · corrected{% elif event.metadata.sport_event %}{{ event.metadata.sport_event }}{% if event.metadata.scorer_name %} · {{ event.metadata.scorer_name }} {{ event.metadata.goal_minute }}'{% endif %}{% else %}{{ event.action|title }}{% endif %}</span>
+                                <span class="scoring-history-team">{% if event.action == "undo" %}Undid {{ event.metadata.corrected_team|default:"latest scoring action" }}{% elif event.team %}{{ event.team.name }}{% else %}Match event{% endif %}</span>
+                                <time>{{ event.created_at|date:"H:i:s" }}</time>
+                            </div>
+                        {% empty %}
+                            <p class="scoring-history-empty">No scoring actions yet.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </section>
+        </aside>
+    </div>
+</div>
+<div class="scoring-toast" id="scoring-toast" role="status" aria-live="polite" aria-atomic="true"><span class="scoring-toast-message" data-toast-message></span></div>
+{% endblock %}
+{% block extra_js %}
+<script src="/static/js/match-celebration.js?v=20261203-4"></script>
+{% if sport == "cricket" %}<script src="/static/js/cricket-scoreboard.js?v=20261203-4"></script>{% endif %}
+{% if sport == "football" %}<script src="/static/js/football-scoring.js?v=20261208-2"></script>{% endif %}
+<script>
+const battingTeamSelect = document.getElementById("batting-team");
+if (battingTeamSelect) {
+    const homeTeamId = "{{ match.home_team.id }}";
+    const awayTeamId = "{{ match.away_team.id }}";
+    const bowlingTeamDisplay = document.getElementById("bowling-team-display");
+    const scoringTeamInput = document.getElementById("scoring-team-id");
+    const roleSelects = [
+        document.getElementById("striker"),
+        document.getElementById("non-striker"),
+        document.getElementById("bowler")
+    ];
+    let latestCricketState = {};
+    function updatePlayerOptions(state) {
+        if (state) {
+            latestCricketState = state;
+        }
+        const battingTeamId = battingTeamSelect.value;
+        if (scoringTeamInput) {
+            scoringTeamInput.value = battingTeamId;
+        }
+        const bowlingTeamId = battingTeamId === homeTeamId ? awayTeamId :
+            battingTeamId === awayTeamId ? homeTeamId : "";
+        const bowlingOption = [...battingTeamSelect.options].find(option => option.value === bowlingTeamId);
+        bowlingTeamDisplay.value = bowlingOption ? bowlingOption.textContent : "Choose batting team first";
+        roleSelects.forEach((select, index) => {
+            const allowedTeam = index === 2 ? bowlingTeamId : battingTeamId;
+            const selectedValue = select.value;
+            [...select.options].forEach(option => {
+                const dismissed = index < 2 &&
+                    Boolean((latestCricketState.batter_scores || {})[option.value] &&
+                        latestCricketState.batter_scores[option.value].out);
+                const previousBowler = index === 2 &&
+                    latestCricketState.awaiting_bowler &&
+                    option.value === String(latestCricketState.last_over_bowler_id || "");
+                const unavailable = Boolean(option.value && (
+                    option.dataset.teamId !== allowedTeam || dismissed || previousBowler
+                ));
+                option.hidden = unavailable;
+                option.disabled = unavailable;
+            });
+            if (selectedValue && select.selectedOptions[0].disabled) {
+                select.value = "";
+            }
+        });
+        if (document.getElementById("striker").value &&
+            document.getElementById("striker").value === document.getElementById("non-striker").value) {
+            document.getElementById("non-striker").value = "";
+        }
+    }
+    window.updateScoringPlayerOptions = updatePlayerOptions;
+    battingTeamSelect.addEventListener("change", updatePlayerOptions);
+    document.getElementById("striker").addEventListener("change", function () {
+        if (this.value === document.getElementById("non-striker").value) {
+            document.getElementById("non-striker").value = "";
+        }
+    });
+    document.getElementById("non-striker").addEventListener("change", function () {
+        if (this.value === document.getElementById("striker").value) {
+            this.value = "";
+        }
+    });
+    updatePlayerOptions();
+}
+</script>
+<script src="/static/js/scoring-match.js?v=20261209-1"></script>
+{% endblock %}

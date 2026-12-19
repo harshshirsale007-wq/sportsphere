@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+  <!--<< Header Area >>-->
+
+  <!-- Mirrored from https://ex-coders.com/html/nitro/index.html by HTTrack Website Copier/3.x [XR&CO], Sat, 10 Oct 2026 09:05:07 GMT -->
+  <head>
+    <!-- ========== Meta Tags ========== -->
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="author" content="Gramentheme" />
+    <meta
+      name="description"
+      content="SportSphere - your home for sports, teams, and tournaments"
+    />
+    <!-- ======== Page title ============ -->
+    <title>SportSphere</title>
+    <!--<< Favcion >>-->
+    <link rel="shortcut icon" href="/static/img/favicon.svg" />
+    <!--<< Bootstrap min.css >>-->
+    <link rel="stylesheet" href="/static/css/bootstrap.min.css" />
+    <!--<< All Min Css >>-->
+    <link rel="stylesheet" href="/static/css/all.min.css" />
+    <!--<< Animate.css >>-->
+    <link rel="stylesheet" href="/static/css/animate.css" />
+    <!--<< Magnific Popup.css >>-->
+    <link rel="stylesheet" href="/static/css/magnific-popup.css" />
+    <!--<< MeanMenu.css >>-->
+    <link rel="stylesheet" href="/static/css/meanmenu.css" />
+    <!--<< Swiper Bundle.css >>-->
+    <link rel="stylesheet" href="/static/css/swiper-bundle.min.css" />
+    <!--<< Nice Select.css >>-->
+    <link rel="stylesheet" href="/static/css/nice-select.css" />
+    <!--<< Main.css >>-->
+    <link rel="stylesheet" href="/static/css/main.css?v=20261218-live-scores" />
+    <link rel="stylesheet" href="/static/css/site-confirm-dialog.css?v=20261201-2" />
+    {% block extra_css %}{% endblock %}
+    <link rel="stylesheet" href="/static/css/captain-dashboard.css" />
+    <style>
+      .site-nav-unread {
+        display: inline-flex;
+        min-width: 20px;
+        height: 20px;
+        align-items: center;
+        justify-content: center;
+        margin-left: 6px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: #e5484d;
+        color: #fff;
+        font-family: Arial, sans-serif;
+        font-size: 11px;
+        font-weight: 800;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        vertical-align: middle;
+      }
+      .header-main .main-menu ul li.nav-more > .nav-more-menu li > a.site-notifications-link {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .header-main .main-menu ul li.nav-more > .nav-more-menu li > a.site-notifications-link .site-nav-unread {
+        flex: 0 0 auto;
+        margin-left: auto;
+      }
+      .sportsphere-logo {
+        display: block;
+        width: clamp(180px, 20vw, 280px);
+        max-width: 100%;
+        height: auto;
+        object-fit: contain;
+      }
+      .header-main > .logo .sportsphere-logo {
+        width: clamp(190px, 16vw, 250px);
+      }
+      .offcanvas__logo .sportsphere-logo {
+        width: 210px;
+      }
+      .footer-widget-wrapper .widget-head .sportsphere-logo {
+        width: 240px;
+      }
+      @media (max-width: 575px) {
+        .header-main > .logo .sportsphere-logo {
+          width: 170px;
+        }
+        .footer-widget-wrapper .widget-head .sportsphere-logo {
+          width: 210px;
+        }
+      }
+      .breadcrumb-section {
+        position: relative;
+        overflow: hidden;
+        padding: 142px 0 42px !important;
+        color: #fff;
+        background:
+          radial-gradient(ellipse at 82% 10%, rgba(255, 91, 24, .24), transparent 34%),
+          linear-gradient(120deg, #080b2c, #151b46 65%, #20264f) !important;
+      }
+      .breadcrumb-section::after {
+        position: absolute;
+        right: -80px;
+        bottom: -180px;
+        width: 440px;
+        height: 440px;
+        border: 1px solid rgba(255, 255, 255, .08);
+        border-radius: 50%;
+        content: "";
+        pointer-events: none;
+      }
+      .breadcrumb-section .container {
+        position: relative;
+        z-index: 1;
+      }
+      .breadcrumb-section .breadcrumb-content {
+        max-width: 100%;
+      }
+      .breadcrumb-section .breadcrumb-title {
+        margin: 0;
+        color: #fff;
+        font-size: clamp(32px, 5vw, 52px);
+        font-weight: 800;
+        line-height: 1.08;
+        overflow-wrap: anywhere;
+      }
+      .breadcrumb-section .breadcrumb-list {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+        margin: 14px 0 0;
+        padding: 0;
+        list-style: none;
+        color: rgba(255, 255, 255, .72);
+        font-size: 13px;
+      }
+      .breadcrumb-section .breadcrumb-list li {
+        margin: 0;
+      }
+      .breadcrumb-section .breadcrumb-list a {
+        color: rgba(255, 255, 255, .78);
+        text-decoration: none;
+      }
+      .breadcrumb-section .breadcrumb-list a:hover,
+      .breadcrumb-section .breadcrumb-list .active {
+        color: #ff7138;
+      }
+      .inner-page-hero {
+        position: relative;
+        overflow: hidden;
+        padding: 142px 0 42px;
+        color: #fff;
+        background:
+          radial-gradient(ellipse at 82% 10%, rgba(255, 91, 24, .24), transparent 34%),
+          linear-gradient(120deg, #080b2c, #151b46 65%, #20264f);
+      }
+      .inner-page-hero::after {
+        position: absolute;
+        right: -80px;
+        bottom: -180px;
+        width: 440px;
+        height: 440px;
+        border: 1px solid rgba(255, 255, 255, .08);
+        border-radius: 50%;
+        content: "";
+        pointer-events: none;
+      }
+      .inner-page-hero .container {
+        position: relative;
+        z-index: 1;
+      }
+      .inner-page-back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 20px;
+        color: rgba(255, 255, 255, .76);
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .inner-page-back-link:hover {
+        color: #fff;
+      }
+      .inner-page-hero-content {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+      }
+      .inner-page-hero h1 {
+        margin: 4px 0 8px;
+        color: #fff;
+        font-size: clamp(32px, 5vw, 52px);
+        font-weight: 800;
+        line-height: 1.08;
+        overflow-wrap: anywhere;
+      }
+      .inner-page-hero p {
+        margin: 0;
+        color: rgba(255, 255, 255, .72);
+        font-size: 15px;
+      }
+      .inner-page-hero .inner-page-kicker {
+        color: #ff7138;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+      }
+      .inner-page-hero .theme-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        min-height: 44px;
+        padding: 0 18px;
+        border-radius: 8px;
+        font-size: 12px;
+      }
+      @media (max-width: 575px) {
+        .breadcrumb-section {
+          padding: 112px 0 30px !important;
+        }
+        .inner-page-hero {
+          padding: 112px 0 30px;
+        }
+        .inner-page-hero-content {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Preloader Start -->
+    <div id="preloader" class="preloader">
+      <div class="animation-preloader">
+        <div class="spinner"></div>
+        <div class="txt-loading">
+          <span data-text-preloader="N" class="letters-loading"> N </span>
+          <span data-text-preloader="I" class="letters-loading"> I </span>
+          <span data-text-preloader="T" class="letters-loading"> T </span>
+          <span data-text-preloader="R" class="letters-loading"> R </span>
+          <span data-text-preloader="O" class="letters-loading"> O </span>
+        </div>
+        <p class="text-center">Loading</p>
+      </div>
+      <div class="loader">
+        <div class="row">
+          <div class="col-3 loader-section section-left">
+            <div class="bg"></div>
+          </div>
+          <div class="col-3 loader-section section-left">
+            <div class="bg"></div>
+          </div>
+          <div class="col-3 loader-section section-right">
+            <div class="bg"></div>
+          </div>
+          <div class="col-3 loader-section section-right">
+            <div class="bg"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% block site_header %}
+    <!-- Back To Top Start -->
+    <button id="back-top" class="back-to-top">
+      <i class="fa-regular fa-arrow-up"></i>
+    </button>
+
+    <!-- Offcanvas Area Start -->
+    <div class="fix-area">
+      <div class="offcanvas__info">
+        <div class="offcanvas__wrapper">
+          <div class="offcanvas__content">
+            <div
+              class="offcanvas__top mb-5 d-flex justify-content-between align-items-center"
+            >
+              <div class="offcanvas__logo">
+                <a href="{% url 'home' %}" aria-label="SportSphere home">
+                  <img class="sportsphere-logo" src="/static/img/sportsphere-logo.png" alt="SportSphere" />
+                </a>
+              </div>
+              <div class="offcanvas__close">
+                <button>
+                  <i class="fas fa-times"></i>
+                </button>
+              </div>
+            </div>
+            <p class="text d-none d-xl-block">
+              Nullam dignissim, ante scelerisque the is euismod fermentum odio
+              sem semper the is erat, a feugiat leo urna eget eros. Duis Aenean
+              a imperdiet risus.
+            </p>
+            <div class="mobile-menu fix mb-3"></div>
+            <div class="sidebar-image mt-4 d-none d-xl-block">
+              <img class="w-100" src="/static/img/sidebar-image.jpg" alt="img" />
+            </div>
+            <div class="offcanvas__contact">
+              <h4>Contact Info</h4>
+              <ul>
+                <li class="d-flex align-items-center">
+                  <div class="offcanvas__contact-icon">
+                    <i class="fal fa-map-marker-alt"></i>
+                  </div>
+                  <div class="offcanvas__contact-text">
+                    <a target="_blank" href="#"
+                      >Main Street, Melbourne, Australia</a
+                    >
+                  </div>
+                </li>
+                <li class="d-flex align-items-center">
+                  <div class="offcanvas__contact-icon mr-15">
+                    <i class="fal fa-envelope"></i>
+                  </div>
+                  <div class="offcanvas__contact-text">
+                    <a href="mailto:info@example.com"
+                      ><span class="mailto:info@example.com"
+                        >info@example.com</span
+                      ></a
+                    >
+                  </div>
+                </li>
+                <li class="d-flex align-items-center">
+                  <div class="offcanvas__contact-icon mr-15">
+                    <i class="fal fa-clock"></i>
+                  </div>
+                  <div class="offcanvas__contact-text">
+                    <a target="_blank" href="#">Mod-friday, 09am -05pm</a>
+                  </div>
+                </li>
+                <li class="d-flex align-items-center">
+                  <div class="offcanvas__contact-icon mr-15">
+                    <i class="far fa-phone"></i>
+                  </div>
+                  <div class="offcanvas__contact-text">
+                    <a href="tel:+11002345909">+11002345909</a>
+                  </div>
+                </li>
+              </ul>
+              {% if request.session.user_id %}
+                <a href="{% url 'profile' %}" class="theme-btn mt-4">
+                  MY PROFILE <i class="fa-solid fa-user"></i>
+                </a>
+                <a href="{% url 'logout' %}" class="theme-btn mt-4">
+                  LOG OUT <i class="fa-solid fa-arrow-up-right"></i>
+                </a>
+              {% else %}
+                <a href="{% url 'login' %}" class="theme-btn mt-4">
+                  LOG IN <i class="fa-solid fa-arrow-up-right"></i>
+                </a>
+                <a href="{% url 'signup' %}" class="theme-btn mt-2">
+                  JOIN NOW <i class="fa-solid fa-arrow-up-right"></i>
+                </a>
+              {% endif %}
+              <div class="social-icon d-flex align-items-center">
+                <a href="#"><i class="fab fa-facebook-f"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+                <a href="#"><i class="fab fa-linkedin-in"></i></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="offcanvas__overlay"></div>
+
+    <!-- Header Section Start -->
+    <header id="header-sticky" class="header-1">
+      <div class="container">
+        <div class="mega-menu-wrapper">
+          <div class="header-main">
+            <a href="/" class="logo">
+              <img class="sportsphere-logo" src="/static/img/sportsphere-logo.png" alt="SportSphere" />
+            </a>
+            <div class="header-left">
+              <div class="mean__menu-wrapper">
+                <div class="main-menu">
+                  <nav id="mobile-menu">
+                    <ul>
+                      <li><a href="{% url 'home' %}">Home</a></li>
+                      <li><a href="{% url 'teams' %}">Teams</a></li>
+                      <li><a href="{% url 'tournament_list' %}">Tournaments</a></li>
+                      <li><a href="{% url 'match_list' %}">Matches</a></li>
+                      <li><a href="{% url 'analytics' %}">Analytics</a></li>
+                      <li class="nav-more">
+                        <a
+                          href="#"
+                          class="nav-more-toggle"
+                          aria-haspopup="true"
+                          aria-expanded="false"
+                        >
+                          More
+                          {% if unread_notification_count %}<span class="site-nav-unread" aria-label="{{ unread_notification_count }} unread notifications">{{ unread_notification_count }}</span>{% endif %}
+                          <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                        </a>
+                        <ul class="submenu nav-more-menu">
+                          <li><a href="{% url 'news' %}">Sports News</a></li>
+                          {% if request.session.user_id %}
+                            <li><a class="site-notifications-link" href="{% url 'notifications' %}">Notifications{% if unread_notification_count %}<span class="site-nav-unread" aria-label="{{ unread_notification_count }} unread notifications">{{ unread_notification_count }}</span>{% endif %}</a></li>
+                          {% endif %}
+                        </ul>
+                      </li>
+                      {% if request.session.user_id %}
+                        <li>
+                          <a href="{% url 'profile' %}">My Profile</a>
+                        </li>
+                      {% endif %}
+                    </ul>
+                  </nav>
+                </div>
+              </div>
+            </div>
+            <div
+              class="header-right d-flex justify-content-end align-items-center"
+            >
+              {% if request.session.user_id %}
+                <a href="{% url 'logout' %}" class="theme-btn d-none d-xl-block">
+                  LOG OUT <i class="fa-solid fa-arrow-up-right"></i>
+                </a>
+              {% else %}
+                <a href="{% url 'login' %}" class="header-login-btn theme-btn d-none d-xl-inline-flex">
+                  LOG IN <i class="fa-solid fa-user"></i>
+                </a>
+                <a href="{% url 'signup' %}" class="theme-btn d-none d-xl-block">
+                  JOIN NOW <i class="fa-solid fa-arrow-up-right"></i>
+                </a>
+              {% endif %}
+              <div class="header__hamburger d-xl-block my-auto">
+                <div class="sidebar__toggle">
+                  <div class="header-bar">
+                    <span></span>
+                    <span></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+    {% endblock %}
+
+    <!-- Hero Section Start -->
+    {% block content %}
+    {% endblock %}
+    <!-- Footer Section Start -->
+    {% block site_footer %}
+    <footer
+      class="footer-section pb-0 bg-cover"
+      style="background-image: url(&quot;/static/img/home-1/footer-bg.jpg&quot;)"
+    >
+      <div class="container">
+        <div class="footer-widget-wrapper footer-widget-wrapper-no-subscribe">
+          <div class="footer-callout wow fadeInUp" data-wow-delay=".2s">
+            <div>
+              <span class="footer-callout-label">YOUR GAME. YOUR COMMUNITY.</span>
+              <h3>Ready to find your next match?</h3>
+            </div>
+            <a class="footer-callout-button" href="{% url 'tournament_list' %}">
+              Explore tournaments
+              <i class="fa-solid fa-arrow-right"></i>
+            </a>
+          </div>
+          <div class="row justify-content-between">
+            <div
+              class="col-xl-4 col-lg-5 col-md-6 wow fadeInUp"
+              data-wow-delay=".3s"
+            >
+              <div class="footer-widget-items">
+                <div class="widget-head">
+                  <a href="{% url 'home' %}">
+                    <img class="sportsphere-logo" src="/static/img/sportsphere-logo.png" alt="SportSphere" />
+                  </a>
+                </div>
+                <div class="footer-content">
+                  <p>
+                    SportSphere brings players, teams, and organizers together
+                    to compete, connect, and enjoy every match.
+                  </p>
+                  <div class="footer-status">
+                    <span></span>
+                    Active sports community
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div
+              class="col-xl-2 col-lg-2 col-md-3 wow fadeInUp"
+              data-wow-delay=".4s"
+            >
+              <div class="footer-widget-items">
+                <div class="widget-head">
+                  <h3>Explore</h3>
+                </div>
+                <ul class="list-area">
+                  <li>
+                    <a href="{% url 'tournament_list' %}">Tournaments</a>
+                  </li>
+                  <li>
+                    <a href="{% url 'teams' %}">Teams</a>
+                  </li>
+                  <li>
+                    <a href="{% url 'match_list' %}">Matches</a>
+                  </li>
+                  <li>
+                    <a href="{% url 'news' %}">Sports News</a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div
+              class="col-xl-2 col-lg-2 col-md-3 wow fadeInUp"
+              data-wow-delay=".6s"
+            >
+              <div class="footer-widget-items">
+                <div class="widget-head">
+                  <h3>Manage</h3>
+                </div>
+                <ul class="footer-contact-list">
+                  <li>
+                    <a href="{% url 'analytics' %}">Match Analytics</a>
+                  </li>
+                  <li>
+                    <a href="{% url 'profile' %}">My Profile</a>
+                  </li>
+                  {% if user.is_authenticated %}
+                  <li>
+                    <a href="{% url 'my_registrations' %}">My Registrations</a>
+                  </li>
+                  {% else %}
+                  <li>
+                    <a href="{% url 'login' %}">Sign In</a>
+                  </li>
+                  {% endif %}
+                </ul>
+              </div>
+            </div>
+            <div
+              class="col-xl-3 col-lg-3 col-md-12 wow fadeInUp"
+              data-wow-delay=".8s"
+            >
+              <div class="footer-widget-items footer-feature">
+                <div class="footer-feature-icon">
+                  <i class="fa-solid fa-trophy"></i>
+                </div>
+                <div>
+                  <span>Compete with confidence</span>
+                  <p>Register teams, track matches, and follow the action.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+      </div>
+    </footer>
+    {% endblock %}
+
+    <!--<< All JS Plugins >>-->
+    <script src="/static/js/jquery-3.7.1.min.js"></script>
+    <!--<< Viewport Js >>-->
+    <script src="/static/js/viewport.jquery.js"></script>
+    <!--<< Bootstrap Js >>-->
+    <script src="/static/js/bootstrap.bundle.min.js"></script>
+    <!--<< nice-selec Js >>-->
+    <script src="/static/js/jquery.nice-select.min.js"></script>
+    <!--<< Waypoints Js >>-->
+    <script src="/static/js/jquery.waypoints.js"></script>
+    <!--<< Counterup Js >>-->
+    <script src="/static/js/jquery.counterup.min.js"></script>
+    <!--<< Swiper Slider Js >>-->
+    <script src="/static/js/swiper-bundle.min.js"></script>
+    <!--<< MeanMenu Js >>-->
+    <script src="/static/js/jquery.meanmenu.min.js"></script>
+    <!--<< Parallaxie Js >>-->
+    <script src="/static/js/parallaxie.js"></script>
+    <!--<< Magnific Popup Js >>-->
+    <script src="/static/js/jquery.magnific-popup.min.js"></script>
+    <!--<< Wow Animation Js >>-->
+    <script src="/static/js/wow.min.js"></script>
+    <!--<< Gsap Animation Js >>-->
+    <script src="/static/js/gsap.min.js"></script>
+    <!--<< ScrollTrigger Js >>-->
+    <script src="/static/js/ScrollTrigger.min.js"></script>
+    <!--<< SplitText Js >>-->
+    <script src="/static/js/SplitText.min.js"></script>
+    <!--<< splitType Js >>-->
+    <script src="/static/js/splitType.js"></script>
+    <!--<< Main.js >>-->
+    <script src="/static/js/main.js"></script>
+    {% include "partials/confirmation_dialog.html" %}
+    <script src="/static/js/site-confirm-dialog.js?v=20261201-2"></script>
+    {% block extra_js %}{% endblock %}
+  </body>
+
+  <!-- Mirrored from https://ex-coders.com/html/nitro/index.html by HTTrack Website Copier/3.x [XR&CO], Sat, 10 Oct 2026 09:05:25 GMT -->
+</html>

@@ -1,0 +1,111 @@
+.site-confirm-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(440px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(85vh, 640px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid #e6e9f0;
+  border-radius: 18px;
+  background: #fff;
+  color: #182033;
+  box-shadow: 0 24px 80px rgba(3, 5, 35, .28);
+}
+
+[data-site-flash][hidden] {
+  display: none !important;
+}
+
+.site-confirm-dialog::backdrop {
+  background: rgba(8, 11, 35, .58);
+  backdrop-filter: blur(6px);
+}
+
+.site-confirm-dialog[open] {
+  animation: site-confirm-enter .18s ease-out both;
+}
+
+.site-confirm-dialog-content {
+  padding: 28px;
+}
+
+.site-confirm-dialog-label {
+  color: #fe5900;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.site-confirm-dialog h2 {
+  margin: 8px 0;
+  color: #182033;
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.site-confirm-dialog p {
+  margin: 0;
+  color: #626d81;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.site-confirm-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.site-confirm-dialog-actions button {
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid #e0e4eb;
+  border-radius: 8px;
+  background: #fff;
+  color: #30374b;
+  cursor: pointer;
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 700;
+}
+
+.site-confirm-dialog-actions .site-confirm-accept {
+  border-color: #fe5900;
+  background: #fe5900;
+  color: #fff;
+}
+
+.site-confirm-dialog-actions button:focus-visible {
+  outline: 3px solid rgba(254, 89, 0, .3);
+  outline-offset: 2px;
+}
+
+.demo-card-modal-backdrop {
+  backdrop-filter: blur(6px);
+}
+
+.modal-backdrop,
+.mfp-bg {
+  backdrop-filter: blur(6px);
+}
+
+@keyframes site-confirm-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-confirm-dialog[open] {
+    animation: none;
+  }
+}

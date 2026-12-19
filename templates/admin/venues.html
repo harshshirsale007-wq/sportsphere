@@ -1,0 +1,13 @@
+{% extends "admin/base.html" %}
+{% block content %}
+<div class="page-wrapper"><div class="main-content">
+    {% if messages %}{% for message in messages %}<div class="alert alert-success" role="status" data-site-flash>{{ message }}</div>{% endfor %}{% endif %}
+    <div class="page-title-wrapper"><div class="page-title-box"><h4 class="page-title">Venue Management</h4></div></div>
+    <div class="card mb-4"><div class="card-body"><h4>Add a venue</h4><form method="post">{% csrf_token %}{% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}<div class="row g-3">
+        <div class="col-md-6"><label>Name</label>{{ form.name }}{{ form.name.errors }}</div><div class="col-md-6"><label>Location</label>{{ form.location }}{{ form.location.errors }}</div><div class="col-md-4"><label>Sport</label>{{ form.sport }}{{ form.sport.errors }}</div><div class="col-md-4"><label>Capacity</label>{{ form.capacity }}{{ form.capacity.errors }}</div><div class="col-md-4"><label>Contact</label>{{ form.contact }}{{ form.contact.errors }}</div><div class="col-12"><label>Facilities</label>{{ form.facilities }}{{ form.facilities.errors }}</div>
+    </div><button class="btn btn-primary mt-3" type="submit">Save venue</button></form></div></div>
+    <div class="card table-card"><div class="card-header"><h4>Venues ({{ venues|length }})</h4></div><div class="card-body"><div class="table-responsive"><table class="table table-styled mb-0"><thead><tr><th>Name</th><th>Sport</th><th>Location</th><th>Capacity</th><th>Contact</th><th></th></tr></thead><tbody>
+        {% for venue in venues %}<tr><td>{{ venue.name }}</td><td>{{ venue.get_sport_display }}</td><td>{{ venue.location }}</td><td>{{ venue.capacity|default:"—" }}</td><td>{{ venue.contact|default:"—" }}</td><td><form method="post" action="{% url 'admin_delete_venue' venue.id %}">{% csrf_token %}<button class="btn btn-sm btn-danger" type="submit">Delete</button></form></td></tr>{% empty %}<tr><td colspan="6" class="text-center">No venues entered.</td></tr>{% endfor %}
+    </tbody></table></div></div></div>
+</div></div>
+{% endblock %}

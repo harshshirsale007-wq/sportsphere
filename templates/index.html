@@ -1,0 +1,1245 @@
+{% extends "base.html" %}
+{% block content %}
+        <section class="hero-section1 parallaxie hero-1 bg-cover" style="background-image: url('static/img/home-1/hero-bg.jpg');">
+            <div class="container">
+                <div class="row g-4 align-items-center">
+                    <div class="col-lg-6">
+                        <div class="hero-content">
+                            <h6 class="wow fadeInUp">YOUR ULTIMATE SPORTS DESTINATION</h6>
+                            <h1 class="hero_title tv_hero_title hero_title_1">
+                                MANY SPORTS. <br>
+                                <span>ONE</span> PASSION.
+                            </h1>
+                            <p class="wow fadeInUp" data-wow-delay=".3s">
+                               FROM THE CRICKET PITCH TO THE FOOTBALL FIELD, FROM THE BASKETBALL COURT TO THE TENNIS ARENA — EVERY SPORT HAS A STORY. DISCOVER TOURNAMENTS, BUILD YOUR TEAM, COMPETE WITH THE BEST, AND TRACK EVERY VICTORY. WHETHER YOU PLAY SOLO OR AS A TEAM, YOUR JOURNEY TO GLORY STARTS HERE.
+                            </p>
+                            <div class="hero-btn wow fadeInUp" data-wow-delay=".5s">
+                                <a href="team.html" class="theme-btn">
+                                    Join the Team <i class="fa-solid fa-arrow-up-right"></i>
+                                </a>
+                                <a href="club-ranking.html" class="theme-btn bg-white">
+                                    View Match Schedule <i class="fa-solid fa-arrow-up-right"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="hero-image">
+                            <img src="static/img/homepageimage.png" alt="img" class="tilt_scale" width="148%">
+                           
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Live World Score Marquee -->
+        <div class="match-result-section live-score-marquee section-bg">
+            <div class="live-score-marquee-label">
+                <span class="live-score-dot"></span>
+                WORLD LIVE SCORES
+            </div>
+            <div class="live-score-marquee-window">
+                <div class="live-score-marquee-track">
+                {% for duplicate in "12" %}
+                    {% for score in live_world_scores %}
+                    <a href="{{ score.url|default:'https://www.espn.com/' }}" target="_blank" rel="noopener noreferrer" class="live-score-ticker">
+                        <span class="live-score-card-top">
+                            <span class="live-score-sport">{{ score.sport }} · {{ score.league }}</span>
+                            <span class="{% if score.status_state == 'in' %}live-score-status live{% else %}live-score-status{% endif %}">{{ score.status }}</span>
+                        </span>
+                        <span class="live-score-match">
+                            <span class="live-score-team">
+                                {% if score.home.logo %}
+                                    <img src="{{ score.home.logo }}" alt="{{ score.home.name }}">
+                                {% else %}
+                                    <span class="live-score-team-fallback">{{ score.home.name|slice:":2" }}</span>
+                                {% endif %}
+                                <span class="live-score-team-name">{{ score.home.name }}</span>
+                            </span>
+                            <span class="live-score-number">{{ score.home.score }}</span>
+                            <span class="live-score-vs">VS</span>
+                            <span class="live-score-number">{{ score.away.score }}</span>
+                            <span class="live-score-team">
+                                {% if score.away.logo %}
+                                    <img src="{{ score.away.logo }}" alt="{{ score.away.name }}">
+                                {% else %}
+                                    <span class="live-score-team-fallback">{{ score.away.name|slice:":2" }}</span>
+                                {% endif %}
+                                <span class="live-score-team-name">{{ score.away.name }}</span>
+                            </span>
+                        </span>
+                    </a>
+                    {% endfor %}
+                {% endfor %}
+                {% if not live_world_scores %}
+                    <span class="live-score-empty">Live scoreboard is updating. Check back shortly.</span>
+                {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Match Section Start -->
+        <section class="match-section fix section-padding" id="home-match-center">
+            <div class="container">
+                <div class="row g-4 tv-desti-content">
+                    {% for card in home_match_cards %}
+                    <div class="col-xl-4 col-lg-6 col-md-6">
+                        <div class="match-box-items tv-desti-item h-100">
+                            <h3>{{ card.title }}</h3>
+                            {% if card.match %}
+                                {% with match=card.match %}
+                                <h4>{{ match.scheduled_at|date:"D d M Y, H:i" }}</h4>
+                                <p>{{ match.tournament.name }} &middot; {% if match.venue %}{{ match.venue.name }}{% elif match.tournament.venue %}{{ match.tournament.venue.name }}{% else %}{{ match.tournament.sports_display }}{% endif %}</p>
+                                <div class="match-schedule">
+                                    <div class="flag-item">
+                                        {% if match.home_team.logo %}
+                                            <img src="{{ match.home_team.logo.url }}" alt="{{ match.home_team.name }} logo">
+                                        {% else %}
+                                            <i class="fas fa-shield-alt" aria-hidden="true"></i>
+                                        {% endif %}
+                                        <span>{{ match.home_team.name }}</span>
+                                    </div>
+                                    <div class="match-date">
+                                        <span>{% if match.status == "scheduled" %}{{ match.scheduled_at|date:"H:i" }}{% else %}{{ match.home_score }} - {{ match.away_score }}{% endif %}</span>
+                                    </div>
+                                    <div class="flag-item">
+                                        {% if match.away_team.logo %}
+                                            <img src="{{ match.away_team.logo.url }}" alt="{{ match.away_team.name }} logo">
+                                        {% else %}
+                                            <i class="fas fa-shield-alt" aria-hidden="true"></i>
+                                        {% endif %}
+                                        <span>{{ match.away_team.name }}</span>
+                                    </div>
+                                </div>
+                                <div class="match-btn">
+                                    <a href="{% url 'match_detail' match.id %}" class="theme-btn">
+                                        {% if match.status == "live" %}VIEW LIVE MATCH{% else %}MATCH DETAILS{% endif %}
+                                        <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                                    </a>
+                                    {% if match.status == "scheduled" %}
+                                        <a href="{% url 'match_list' %}?status=scheduled" class="theme-btn style-2">ALL UPCOMING</a>
+                                    {% else %}
+                                        <a href="{% url 'match_list' %}" class="theme-btn style-2">ALL MATCHES</a>
+                                    {% endif %}
+                                </div>
+                                {% endwith %}
+                            {% else %}
+                                <h4>No fixture available</h4>
+                                <p>{{ card.empty_message }}</p>
+                                <div class="match-btn">
+                                    {% if forloop.counter == 1 %}
+                                        <a href="{% url 'match_list' %}" class="theme-btn">VIEW ALL MATCHES</a>
+                                    {% else %}
+                                        <a href="{% url 'match_list' %}?status=scheduled" class="theme-btn">VIEW UPCOMING</a>
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        {% comment %}
+        <!-- Static club-news section replaced by the multisport ranking and match areas. -->
+        <!-- News Section Start -->
+        <section class="club-blog-section fix section-padding bg-cover" style="background-image: url('static/img/home-1/club-blog/club-blog-bg.jpg');">
+            <div class="container">
+                <div class="row g-4">
+                    <div class="col-lg-8">
+                         <div class="section-title-area align-items-end">
+                            <div class="section-title hero_title tv_hero_title hero_title_1">
+                                <h2>RECENT <span>CLUB</span> NEWS</h2>
+                            </div>
+                            <a href="news.html" class="link-btn wow fadeInUp" data-wow-delay=".3s">
+                                VIEW MORE BLOG <i class="fa-solid fa-arrow-up-right"></i>
+                            </a>
+                        </div>
+                        <div class="row">
+                            <div class="col-xl-6 col-lg-6 col-md-6 wow fadeInUp" data-wow-delay=".3s">
+                                <div class="club-blog-items">
+                                    <div class="thumb">
+                                        <img src="static/img/home-1/club-blog/blog-1.jpg" alt="img">
+                                    </div>
+                                    <div class="content">
+                                        <ul>
+                                            <li>
+                                                <span>
+                                                    <i class="fa-regular fa-circle-user"></i>
+                                                    By <b>Binsro</b>
+                                                </span>
+                                            </li>
+                                            <li>
+                                                <span>
+                                                    <i class="fa-solid fa-calendar-days"></i>
+                                                    June 28, 2025
+                                                </span>
+                                            </li>
+                                        </ul>
+                                        <h3>
+                                            <a href="news-details.html">
+                                                Meet the Coaches Building a Winning Mentality
+                                            </a>
+                                        </h3>
+                                        <a href="news-details.html" class="link-btn">
+                                            VIEW MORE BLOG <i class="fa-solid fa-arrow-up-right"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-xl-6 col-lg-6 col-md-6 wow fadeInUp" data-wow-delay=".5s">
+                                <div class="club-blog-items">
+                                    <div class="thumb">
+                                        <img src="static/img/home-1/club-blog/blog-2.jpg" alt="img">
+                                    </div>
+                                    <div class="content">
+                                        <ul>
+                                            <li>
+                                                <span>
+                                                    <i class="fa-regular fa-circle-user"></i>
+                                                    By <b>Binsro</b>
+                                                </span>
+                                            </li>
+                                            <li>
+                                                <span>
+                                                    <i class="fa-solid fa-calendar-days"></i>
+                                                    June 28, 2025
+                                                </span>
+                                            </li>
+                                        </ul>
+                                        <h3>
+                                            <a href="news-details.html">
+                                                Building Agile Teams Corporate in a Environment
+                                            </a>
+                                        </h3>
+                                        <a href="news-details.html" class="link-btn">
+                                            VIEW MORE BLOG <i class="fa-solid fa-arrow-up-right"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 wow fadeInUp" data-wow-delay=".7s">
+                       <div class="playing-result-box2 style-2">
+                            <h3>RESULTS</h3>
+                            <div class="match-result-box">
+                                <div class="match-result">
+                                    <div class="thumb">
+                                        <img src="static/img/home-2/match1.png" alt="img">
+                                    </div>
+                                    <p>atlanta</p>
+                                </div>
+                                <div class="content">
+                                    <p>August 11, 2023</p>
+                                    <div class="result-box">
+                                        <h4>05 -02</h4>
+                                    </div>
+                                </div>
+                                <div class="match-result">
+                                    <div class="thumb">
+                                        <img src="static/img/home-2/match2.png" alt="img">
+                                    </div>
+                                    <p>milwaukee</p>
+                                </div>
+                            </div>
+                             <div class="match-result-box">
+                                <div class="match-result">
+                                    <div class="thumb">
+                                      <img src="static/img/home-2/match3.png" alt="img">
+                                    </div>
+                                    <p>atlanta</p>
+                                </div>
+                                <div class="content">
+                                    <p>August 11, 2023</p>
+                                    <div class="result-box">
+                                        <h4>03 -02</h4>
+                                    </div>
+                                </div>
+                                <div class="match-result">
+                                    <div class="thumb">
+                                        <img src="static/img/home-2/match2.png" alt="img">
+                                    </div>
+                                    <p>milwaukee</p>
+                                </div>
+                            </div>
+                            <div class="match-result-box mb-0">
+                                <div class="match-result">
+                                    <div class="thumb">
+                                        <img src="static/img/home-2/match3.png" alt="img">
+                                    </div>
+                                    <p>nsts club</p>
+                                </div>
+                                <div class="content">
+                                    <p>August 11, 2023</p>
+                                    <div class="result-box">
+                                        <h4>03 -08</h4>
+                                    </div>
+                                </div>
+                                <div class="match-result">
+                                    <div class="thumb">
+                                        <img src="static/img/home-2/match1.png" alt="img">
+                                    </div>
+                                    <p>atlanta. H</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {% endcomment %}
+        <!-- Ranking  Section Start -->
+        <section class="ranking-section parallaxie fix section-padding bg-cover" style="background-image: url('static/img/home-1/ranking/ranking-bg.jpg');">
+            <div class="container">
+                <div class="section-title text-center mb-0">
+                    <h6 class="wow fadeInUp">SPORTSPHERE TEAM STANDINGS</h6>
+                    <h2 class="text-white hero_title tv_hero_title hero_title_1">
+                       TOP TEAMS <span>ACROSS</span> EVERY SPORT
+                    </h2>
+                </div>
+                <div class="ranking-wrapper">
+                    <div class="row g-5">
+                        <div class="col-lg-12 wow fadeInUp" data-wow-delay=".3s">
+                            <div class="ranking-table-1">
+                                <div class="top-content">
+                                    <div class="content">
+                                        <h3 class="text-white">Active Team Ranking</h3>
+                                        <p>Updated from approved team rosters</p>
+                                    </div>
+                                    <a href="{% url 'teams' %}" class="rank-text">EXPLORE ALL TEAMS</a>
+                                </div>
+                                <div class="table-responsive">
+                                    <table>
+                                        <thead>
+                                        <tr>
+                                            <th>RANK</th>
+                                            <th>TEAM</th>
+                                            <th>SPORT</th>
+                                            <th>APPROVED PLAYERS</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for team in ranked_teams %}
+                                            <tr>
+                                                <td class="rank">{% if forloop.counter < 10 %}0{% endif %}{{ forloop.counter }}</td>
+                                                <td class="club">
+                                                    {% if team.logo %}<img src="{{ team.logo.url }}" alt="{{ team.name }}">{% endif %}
+                                                    {{ team.name|upper }}
+                                                </td>
+                                                <td class="points">{{ team.get_sport_display }}</td>
+                                                <td class="pos positive">{{ team.approved_member_count }}</td>
+                                            </tr>
+                                            {% empty %}
+                                            <tr><td colspan="4">No teams available.</td></tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {% comment %}
+        <!-- Ticket Section Start -->
+        <section class="ticket-section section-padding bg-cover pb-0" style="background-image: url('static/img/home-1/tickets-bg.jpg');">
+            <div class="container">
+                <div class="section-title-area">
+                    <div class="section-title hero_title tv_hero_title hero_title_1">
+                        <h2>
+                            Tickets On Sale – <span>don’t miss</span> the Kickoff
+                        </h2>
+                    </div>
+                    <div class="array-button-2 mt-0 d-flex align-items-center wow fadeInUp" data-wow-delay=".3s">
+                        <button class="array-prev2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="24" viewBox="0 0 20 24" fill="none">
+                            <g opacity="0.72">
+                                <path d="M15.814 19.4316C16.2646 19.8822 16.9952 19.8822 17.4458 19.4316C17.8964 18.981 17.8964 18.2504 17.4458 17.7998L16.6299 18.6157L15.814 19.4316ZM3.37029 4.20228C2.73304 4.20228 2.21644 4.71887 2.21644 5.35613L2.21644 15.7407C2.21644 16.378 2.73303 16.8946 3.37029 16.8946C4.00754 16.8946 4.52413 16.378 4.52413 15.7407V6.50997H13.7549C14.3922 6.50997 14.9087 5.99338 14.9087 5.35613C14.9087 4.71887 14.3922 4.20228 13.7549 4.20228L3.37029 4.20228ZM16.6299 18.6157L17.4458 17.7998L4.18618 4.54023L3.37029 5.35613L2.55439 6.17202L15.814 19.4316L16.6299 18.6157Z" fill="#464E5E"/>
+                            </g>
+                            </svg>
+                        </button>
+                        <button class="array-next2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="20" viewBox="0 0 24 20" fill="none">
+                            <g opacity="0.72">
+                                <path d="M4.56838 15.814C4.11778 16.2646 4.11778 16.9952 4.56838 17.4458C5.01899 17.8964 5.74956 17.8964 6.20017 17.4458L5.38428 16.6299L4.56838 15.814ZM19.7977 3.37029C19.7977 2.73304 19.2811 2.21644 18.6439 2.21644L8.25926 2.21644C7.62201 2.21644 7.10541 2.73303 7.10541 3.37029C7.10541 4.00754 7.62201 4.52413 8.25926 4.52413H17.49V13.7549C17.49 14.3922 18.0066 14.9087 18.6439 14.9087C19.2811 14.9087 19.7977 14.3922 19.7977 13.7549L19.7977 3.37029ZM5.38428 16.6299L6.20017 17.4458L19.4598 4.18618L18.6439 3.37029L17.828 2.55439L4.56838 15.814L5.38428 16.6299Z" fill="#464E5E"/>
+                            </g>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-xxl-9">
+                        <div class="swiper ticket-box-slider">
+                            <div class="swiper-wrapper">
+                                <div class="swiper-slide">
+                                    <div class="ticket-box-items">
+                                        <span class="circle1"></span>
+                                        <span class="circle2"></span>
+                                        <div class="circle-list">
+                                            <div class="circle-1"></div>
+                                            <div class="circle-1"></div>
+                                            <div class="circle-1"></div>
+                                            <div class="circle-1"></div>
+                                            <div class="circle-1"></div>
+                                        </div>
+                                        <div class="ticket-left">
+                                            <p>Mon <br> day</p>
+                                            <span class="number">
+                                                04
+                                            </span>
+                                            <h6>AUGUST</h6>
+                                            <img src="static/img/home-1/qr-cord.png" alt="img">
+                                        </div>
+                                        <div class="content">
+                                            <span>
+                                                <img src="static/img/home-1/cup.png" alt="img">
+                                                <b>cLUB world cup, Final</b> Time: 19:05
+                                            </span>
+                                            <p>Venue: Met Life Stadium</p>
+                                            <div class="match-list">
+                                                <img src="static/img/home-1/ticket/match1.png" alt="img">
+                                                <h3>Atlético fc — Barcelona fc</h3>
+                                                <img src="static/img/home-1/ticket/match2.png" alt="img">
+                                            </div>
+                                            <a href="ticket.html" class="theme-btn">
+                                            MORE info <i class="fa-solid fa-arrow-up-right"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="swiper-slide">
+                                    <div class="ticket-box-items">
+                                        <span class="circle1"></span>
+                                        <span class="circle2"></span>
+                                        <div class="circle-list">
+                                            <div class="circle-1"></div>
+                                            <div class="circle-1"></div>
+                                            <div class="circle-1"></div>
+                                            <div class="circle-1"></div>
+                                            <div class="circle-1"></div>
+                                        </div>
+                                        <div class="ticket-left">
+                                            <p>Mon <br> day</p>
+                                            <span class="number">
+                                                04
+                                            </span>
+                                            <h6>AUGUST</h6>
+                                            <img src="static/img/home-1/qr-cord.png" alt="img">
+                                        </div>
+                                        <div class="content">
+                                            <span>
+                                                <img src="static/img/home-1/cup.png" alt="img">
+                                                <b>cLUB world cup, Final</b> Time: 19:05
+                                            </span>
+                                            <p>Venue: Met Life Stadium</p>
+                                            <div class="match-list">
+                                                <img src="static/img/home-1/ticket/match1.png" alt="img">
+                                                <h3>Atlético fc — Barcelona fc</h3>
+                                                <img src="static/img/home-1/ticket/match2.png" alt="img">
+                                            </div>
+                                            <a href="ticket.html" class="theme-btn">
+                                            MORE info <i class="fa-solid fa-arrow-up-right"></i>
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xxl-3 col-md-7 col-lg-12">
+                        <div class="ticket-scaner">
+                            <h3>Scan Your QR Code</h3>
+                            <div class="scaner-thumb">
+                                <img src="static/img/home-1/scan.png" alt="img">
+                            </div>
+                            <a href="{% url 'match_list' %}" class="theme-btn">
+                                View Match Schedule <i class="fa-solid fa-arrow-up-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="counter-section section-padding pb-0">
+                    <div class="counter-wrapper tv-desti-content">
+                        <div class="counter-items tv-desti-item">
+                            <h6>Registered Teams</h6>
+                            <div class="icon-box">
+                                <div class="icon">
+                                    <img src="static/img/home-1/icon/counter-01.svg" alt="img">
+                                </div>
+                                <h2>{{ site_team_count }}</h2>
+                                <p>Across all sports</p>
+                            </div>
+                        </div>
+                        <div class="counter-items tv-desti-item">
+                            <h6>Active Tournaments</h6>
+                            <div class="icon-box">
+                                <div class="icon">
+                                    <img src="static/img/home-1/icon/counter-02.svg" alt="img">
+                                </div>
+                                <h2>{{ featured_tournaments|length }}</h2>
+                                <p>Currently open</p>
+                            </div>
+                        </div>
+                        <div class="counter-items tv-desti-item">
+                            <h6>Upcoming Matches</h6>
+                            <div class="icon-box">
+                                <div class="icon">
+                                    <img src="static/img/home-1/icon/counter-03.svg" alt="img">
+                                </div>
+                                <h2>{{ ticket_matches|length }}</h2>
+                                <p>On the schedule</p>
+                            </div>
+                        </div>
+                        <div class="counter-items border-none tv-desti-item">
+                            <h6>Completed Matches</h6>
+                            <div class="icon-box">
+                                <div class="icon">
+                                    <img src="static/img/home-1/icon/counter-04.svg" alt="img">
+                                </div>
+                                <h2>{{ recent_completed_matches|length }}</h2>
+                                <p>Recent results</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {% endcomment %}
+        {% comment %}
+        <!-- Testimonial  Section Start -->
+        <section class="testimonial-section fix section-padding bg-cover" style="background-image: url('static/img/testimonial/testimonial-bg.jpg');">
+           <div class="testimonial-wrapper">
+             <div class="container">
+                <div class="row g-4">
+                    <div class="row g-4">
+                        <div class="col-lg-6">
+                            <div class="swiper tetsimonial-slider">
+                                <div class="swiper-wrapper">
+                                    <div class="swiper-slide">
+                                         <div class="testimonial-box-slider">
+                                                <div class="quote-icon">
+                                                    <img src="static/img/testimonial/quote.svg" alt="img">
+                                                </div>
+                                                <p>
+                                                Joining this club has been incredible — the energy, the fans, the players, everything feels like family. Matchdays are electric, and the passion here is truly unmatched.
+                                                </p>
+                                                <div class="client-info-items">
+                                                    <div class="client-info">
+                                                        <img src="static/img/testimonial/client.png" alt="img">
+                                                        <div class="content">
+                                                            <h4>Daniel Smith</h4>
+                                                            <span>
+                                                                Senior engineer
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="star">
+                                                        <i class="fa-solid fa-star"></i>
+                                                        <i class="fa-solid fa-star"></i>
+                                                        <i class="fa-solid fa-star"></i>
+                                                        <i class="fa-solid fa-star"></i>
+                                                        <i class="fa-solid fa-star"></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                    </div>
+                                     <div class="swiper-slide">
+                                         <div class="testimonial-box-slider">
+                                                <div class="quote-icon">
+                                                    <img src="static/img/testimonial/quote.svg" alt="img">
+                                                </div>
+                                                <p>
+                                                Joining this club has been incredible — the energy, the fans, the players, everything feels like family. Matchdays are electric, and the passion here is truly unmatched.
+                                                </p>
+                                                <div class="client-info-items">
+                                                    <div class="client-info">
+                                                        <img src="static/img/testimonial/client.png" alt="img">
+                                                        <div class="content">
+                                                            <h4>Daniel Smith</h4>
+                                                            <span>
+                                                                Senior engineer
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="star">
+                                                        <i class="fa-solid fa-star"></i>
+                                                        <i class="fa-solid fa-star"></i>
+                                                        <i class="fa-solid fa-star"></i>
+                                                        <i class="fa-solid fa-star"></i>
+                                                        <i class="fa-solid fa-star"></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                    </div>
+                                     <div class="swiper-slide">
+                                         <div class="testimonial-box-slider">
+                                                <div class="quote-icon">
+                                                    <img src="static/img/testimonial/quote.svg" alt="img">
+                                                </div>
+                                                <p>
+                                                Joining this club has been incredible — the energy, the fans, the players, everything feels like family. Matchdays are electric, and the passion here is truly unmatched.
+                                                </p>
+                                                <div class="client-info-items">
+                                                    <div class="client-info">
+                                                        <img src="static/img/testimonial/client.png" alt="img">
+                                                        <div class="content">
+                                                            <h4>Daniel Smith</h4>
+                                                            <span>
+                                                                Senior engineer
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="star">
+                                                        <i class="fa-solid fa-star"></i>
+                                                        <i class="fa-solid fa-star"></i>
+                                                        <i class="fa-solid fa-star"></i>
+                                                        <i class="fa-solid fa-star"></i>
+                                                        <i class="fa-solid fa-star"></i>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                    </div>
+                                </div>
+                            </div>
+                           
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="testimonial-right-items">
+                                <div class="section-title">
+                                    <h6 class="wow fadeInUp">What Our Fans Say</h6>
+                                    <h2 class="text-white hero_title tv_hero_title hero_title_1">
+                                       Loved by Players, <span>fans,</span> <br> and fanilles
+                                    </h2>
+                                </div>
+                                <div class="row g-4">
+                                    <div class="col-md-6 wow fadeInUp" data-wow-delay=".3s">
+                                        <div class="testi-count">
+                                            <img src="static/img/testimonial/ratting-box.png" alt="img">
+                                        </div>
+                                        <div class="array-button d-flex align-items-center">
+                                            <button class="array-prev">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="24" viewBox="0 0 20 24" fill="none">
+                                                <g opacity="0.72">
+                                                    <path d="M15.814 19.4316C16.2646 19.8822 16.9952 19.8822 17.4458 19.4316C17.8964 18.981 17.8964 18.2504 17.4458 17.7998L16.6299 18.6157L15.814 19.4316ZM3.37029 4.20228C2.73304 4.20228 2.21644 4.71887 2.21644 5.35613L2.21644 15.7407C2.21644 16.378 2.73303 16.8946 3.37029 16.8946C4.00754 16.8946 4.52413 16.378 4.52413 15.7407V6.50997H13.7549C14.3922 6.50997 14.9087 5.99338 14.9087 5.35613C14.9087 4.71887 14.3922 4.20228 13.7549 4.20228L3.37029 4.20228ZM16.6299 18.6157L17.4458 17.7998L4.18618 4.54023L3.37029 5.35613L2.55439 6.17202L15.814 19.4316L16.6299 18.6157Z" fill="#464E5E"/>
+                                                </g>
+                                                </svg>
+                                            </button>
+                                            <button class="array-next">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="20" viewBox="0 0 24 20" fill="none">
+                                                <g opacity="0.72">
+                                                    <path d="M4.56838 15.814C4.11778 16.2646 4.11778 16.9952 4.56838 17.4458C5.01899 17.8964 5.74956 17.8964 6.20017 17.4458L5.38428 16.6299L4.56838 15.814ZM19.7977 3.37029C19.7977 2.73304 19.2811 2.21644 18.6439 2.21644L8.25926 2.21644C7.62201 2.21644 7.10541 2.73303 7.10541 3.37029C7.10541 4.00754 7.62201 4.52413 8.25926 4.52413H17.49V13.7549C17.49 14.3922 18.0066 14.9087 18.6439 14.9087C19.2811 14.9087 19.7977 14.3922 19.7977 13.7549L19.7977 3.37029ZM5.38428 16.6299L6.20017 17.4458L19.4598 4.18618L18.6439 3.37029L17.828 2.55439L4.56838 15.814L5.38428 16.6299Z" fill="#464E5E"/>
+                                                </g>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 wow fadeInUp" data-wow-delay=".5s">
+                                        <div class="image">
+                                            <img src="static/img/testimonial/testi-image.jpg" alt="img">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+           </div>
+        </section>
+
+        {% endcomment %}
+
+        <!-- Team Section Start -->
+        <section class="team-section fix section-padding">
+            <div class="container">
+                <div class="section-title-area">
+                    <div class="section-title hero_title tv_hero_title hero_title_1">
+                        <h2>Active <span>Players</span></h2>
+                    </div>
+                </div>
+            </div>
+            <div class="swiper team-slider">
+                <div class="swiper-wrapper">
+                    {% for item in home_players %}
+                    <div class="swiper-slide">
+                        <div class="our-club-payer-item">
+                            <div class="player-image">
+                                {% if item.player.photo %}
+                                    <img src="{{ item.player.photo.url }}" alt="{{ item.player.full_name }}">
+                                {% endif %}
+                                <h2 class="number">{% if forloop.counter < 10 %}0{% endif %}{{ forloop.counter }}</h2>
+                                <div class="player-content">
+                                    <h4><a href="{% url 'teams' %}">{{ item.player.full_name }}</a></h4>
+                                    <p>{{ item.team.name }} · {{ item.team.get_sport_display }}</p>
+                                </div>
+                                <div class="content-item">
+                                    <div class="content"><h6>Appearances</h6><h5>{{ item.matches }}</h5><h6 class="title">{{ item.wins }} wins</h6></div>
+                                    <div class="content">
+                                        <h6>{% if item.team.sport == "cricket" %}Runs{% elif item.team.sport == "football" %}Goals{% else %}Points{% endif %}</h6>
+                                        <h5>{% if item.team.sport == "cricket" %}{{ item.runs }}{% elif item.team.sport == "football" %}{{ item.goals }}{% else %}{{ item.points }}{% endif %}</h5>
+                                        <h6 class="title">{% if item.team.sport == "cricket" %}{{ item.wickets }} wickets{% else %}{{ item.team.get_sport_display }}{% endif %}</h6>
+                                    </div>
+                                    <div class="content"><h6>Win Rate</h6><h5>{% if item.matches %}{% widthratio item.wins item.matches 100 %}%{% else %}0%{% endif %}</h5><h6 class="title">{{ item.team.name|truncatechars:12 }}</h6></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="swiper-slide"><div class="our-club-payer-item"><div class="player-image"><div class="player-content"><h4><a href="{% url 'teams' %}">No players yet</a></h4><p>Approved team players appear here.</p></div></div></div></div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+
+        {% comment %} Static demo team section replaced above.
+        <!-- Team Section Start -->
+        <section class="team-section fix section-padding">
+            <div class="container">
+                <div class="section-title-area">
+                    <div class="section-title hero_title tv_hero_title hero_title_1">
+                        <h2>Meet Our <span>players</span></h2>
+                    </div>
+                    <div class="array-button-2 d-flex align-items-center wow fadeInUp" data-wow-delay=".3s">
+                        <button class="array-prev2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="24" viewBox="0 0 20 24" fill="none">
+                            <g opacity="0.72">
+                                <path d="M15.814 19.4316C16.2646 19.8822 16.9952 19.8822 17.4458 19.4316C17.8964 18.981 17.8964 18.2504 17.4458 17.7998L16.6299 18.6157L15.814 19.4316ZM3.37029 4.20228C2.73304 4.20228 2.21644 4.71887 2.21644 5.35613L2.21644 15.7407C2.21644 16.378 2.73303 16.8946 3.37029 16.8946C4.00754 16.8946 4.52413 16.378 4.52413 15.7407V6.50997H13.7549C14.3922 6.50997 14.9087 5.99338 14.9087 5.35613C14.9087 4.71887 14.3922 4.20228 13.7549 4.20228L3.37029 4.20228ZM16.6299 18.6157L17.4458 17.7998L4.18618 4.54023L3.37029 5.35613L2.55439 6.17202L15.814 19.4316L16.6299 18.6157Z" fill="#464E5E"/>
+                            </g>
+                            </svg>
+                        </button>
+                        <button class="array-next2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="20" viewBox="0 0 24 20" fill="none">
+                            <g opacity="0.72">
+                                <path d="M4.56838 15.814C4.11778 16.2646 4.11778 16.9952 4.56838 17.4458C5.01899 17.8964 5.74956 17.8964 6.20017 17.4458L5.38428 16.6299L4.56838 15.814ZM19.7977 3.37029C19.7977 2.73304 19.2811 2.21644 18.6439 2.21644L8.25926 2.21644C7.62201 2.21644 7.10541 2.73303 7.10541 3.37029C7.10541 4.00754 7.62201 4.52413 8.25926 4.52413H17.49V13.7549C17.49 14.3922 18.0066 14.9087 18.6439 14.9087C19.2811 14.9087 19.7977 14.3922 19.7977 13.7549L19.7977 3.37029ZM5.38428 16.6299L6.20017 17.4458L19.4598 4.18618L18.6439 3.37029L17.828 2.55439L4.56838 15.814L5.38428 16.6299Z" fill="#464E5E"/>
+                            </g>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="swiper team-slider">
+                 <div class="swiper-wrapper">
+                <div class="swiper-slide">
+                    <div class="our-club-payer-item">
+                        <div class="player-image">
+                            <img src="static/img/home-1/team/team-01.jpg" alt="img">
+                            <h2 class="number">07</h2>
+                            <div class="player-content">
+                                <h4>
+                                    <a href="team-details.html">Shikhon Islam</a>
+                                </h4>
+                                <p>
+                                    Forward
+                                </p>
+                            </div>
+                            <div class="content-item">
+                                <div class="content">
+                                    <h6>Appearances</h6>
+                                    <h5>106</h5>
+                                    <span>2025/2026</span>
+                                    <h6 class="title">0</h6>
+                                </div>
+                                <div class="content">
+                                    <h6>NITRO gola</h6>
+                                    <h5>29</h5>
+                                    <span>2025/2026</span>
+                                    <h6 class="title">0</h6>
+                                </div>
+                                <div class="content">
+                                    <h6>NITRO Assists</h6>
+                                    <h5>35</h5>
+                                    <span>2025/2026</span>
+                                    <h6 class="title">0</h6>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="our-club-payer-item">
+                        <div class="player-image">
+                            <img src="static/img/home-1/team/team-03.jpg" alt="img">
+                            <h2 class="number">16</h2>
+                            <div class="player-content">
+                                <h4>
+                                    <a href="team-details.html">Franz Beckenbauer</a>
+                                </h4>
+                                <p>
+                                    Forward
+                                </p>
+                            </div>
+                            <div class="content-item">
+                                <div class="content">
+                                    <h6>Appearances</h6>
+                                    <h5>106</h5>
+                                    <span>2025/2026</span>
+                                    <h6 class="title">0</h6>
+                                </div>
+                                <div class="content">
+                                    <h6>NITRO gola</h6>
+                                    <h5>29</h5>
+                                    <span>2025/2026</span>
+                                    <h6 class="title">0</h6>
+                                </div>
+                                <div class="content">
+                                    <h6>Johan Cruyff</h6>
+                                    <h5>35</h5>
+                                    <span>2025/2026</span>
+                                    <h6 class="title">0</h6>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="our-club-payer-item">
+                        <div class="player-image">
+                            <img src="static/img/home-1/team/team-03.jpg" alt="img">
+                            <h2 class="number">19</h2>
+                            <div class="player-content">
+                                <h4>
+                                    <a href="team-details.html">Johan Cruyff</a>
+                                </h4>
+                                <p>
+                                    Forward
+                                </p>
+                            </div>
+                            <div class="content-item">
+                                <div class="content">
+                                    <h6>Appearances</h6>
+                                    <h5>106</h5>
+                                    <span>2025/2026</span>
+                                    <h6 class="title">0</h6>
+                                </div>
+                                <div class="content">
+                                    <h6>NITRO gola</h6>
+                                    <h5>29</h5>
+                                    <span>2025/2026</span>
+                                    <h6 class="title">0</h6>
+                                </div>
+                                <div class="content">
+                                    <h6>NITRO Assists</h6>
+                                    <h5>35</h5>
+                                    <span>2025/2026</span>
+                                    <h6 class="title">0</h6>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="our-club-payer-item">
+                        <div class="player-image">
+                            <img src="static/img/home-1/team/team-01.jpg" alt="img">
+                            <h2 class="number">10</h2>
+                            <div class="player-content">
+                                <h4>
+                                    <a href="team-details.html">Shikhon Islam</a>
+                                </h4>
+                                <p>
+                                    Forward
+                                </p>
+                            </div>
+                            <div class="content-item">
+                                <div class="content">
+                                    <h6>Appearances</h6>
+                                    <h5>106</h5>
+                                    <span>2025/2026</span>
+                                    <h6 class="title">0</h6>
+                                </div>
+                                <div class="content">
+                                    <h6>NITRO gola</h6>
+                                    <h5>29</h5>
+                                    <span>2025/2026</span>
+                                    <h6 class="title">0</h6>
+                                </div>
+                                <div class="content">
+                                    <h6>NITRO Assists</h6>
+                                    <h5>35</h5>
+                                    <span>2025/2026</span>
+                                    <h6 class="title">0</h6>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="swiper-slide">
+                    <div class="our-club-payer-item">
+                        <div class="player-image">
+                            <img src="static/img/home-1/team/team-04.jpg" alt="img">
+                            <h2 class="number">14</h2>
+                            <div class="player-content">
+                                <h4>
+                                    <a href="team-details.html">George Abbott</a>
+                                </h4>
+                                <p>
+                                    Forward
+                                </p>
+                            </div>
+                            <div class="content-item">
+                                <div class="content">
+                                    <h6>Appearances</h6>
+                                    <h5>106</h5>
+                                    <span>2025/2026</span>
+                                    <h6 class="title">0</h6>
+                                </div>
+                                <div class="content">
+                                    <h6>NITRO gola</h6>
+                                    <h5>29</h5>
+                                    <span>2025/2026</span>
+                                    <h6 class="title">0</h6>
+                                </div>
+                                <div class="content">
+                                    <h6>NITRO Assists</h6>
+                                    <h5>35</h5>
+                                    <span>2025/2026</span>
+                                    <h6 class="title">0</h6>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            </div>
+        </section>
+
+        {% endcomment %}
+        {% comment %}
+        <!-- Sponsor Section Start -->
+        <section class="sponsor-section section-padding bg-cover" style="background-image: url('static/img/home-1/sponsor-bg.jpg');">
+            <div class="container">
+                 <div class="section-title text-center">
+                    <h6 class="wow fadeInUp">online store</h6>
+                    <h2 class="hero_title tv_hero_title hero_title_1">
+                        Official Partners & <span>valued</span> sponsors
+                    </h2>
+                </div>
+                <div class="sponsor-wrapper-21">
+                    <div class="table-responsive">
+                        <div class="sponsor-wrap">
+                            <div class="sponsor-box-items">
+                            <div class="sponsor-img bb-none">
+
+                            </div>
+                            <div class="sponsor-img">
+                                <img src="static/img/home-1/sponsor/s1.png" alt="img">
+                            </div>
+                            <div class="sponsor-img bb-none">
+                                
+                            </div>
+                            <div class="sponsor-img">
+                                <img src="static/img/home-1/sponsor/s2.png" alt="img">
+                            </div>
+                            <div class="sponsor-img bb-none">
+                                
+                            </div>
+                            <div class="sponsor-img">
+                                <img src="static/img/home-1/sponsor/s3.png" alt="img">
+                            </div>
+                            <div class="sponsor-img bb-none">
+                                
+                            </div>
+                            <div class="sponsor-img">
+                                <img src="static/img/home-1/sponsor/s4.png" alt="img">
+                            </div>
+                            <div class="sponsor-img bb-none">
+                                
+                            </div>
+                        </div>
+                         <div class="sponsor-box-items">
+                            <div class="sponsor-img">
+                                <img src="static/img/home-1/sponsor/s5.png" alt="img">
+                            </div>
+                            <div class="sponsor-img bb-none">
+                               
+                            </div>
+                            <div class="sponsor-img">
+                                <img src="static/img/home-1/sponsor/s6.png" alt="img">
+                            </div>
+                            <div class="sponsor-img bb-none">
+                               
+                            </div>
+                            <div class="sponsor-img">
+                                <img src="static/img/home-1/sponsor/s7.png" alt="img">
+                            </div>
+                            <div class="sponsor-img bb-none">
+                               
+                            </div>
+                            <div class="sponsor-img">
+                                <img src="static/img/home-1/sponsor/s8.png" alt="img">
+                            </div>
+                            <div class="sponsor-img bb-none">
+                               
+                            </div>
+                            <div class="sponsor-img">
+                                <img src="static/img/home-1/sponsor/s9.png" alt="img">
+                            </div>
+                        </div>
+                        <div class="sponsor-box-items">
+                            <div class="sponsor-img bb-none">
+
+                            </div>
+                            <div class="sponsor-img">
+                                <img src="static/img/home-1/sponsor/s10.png" alt="img">
+                            </div>
+                            <div class="sponsor-img bb-none">
+                                
+                            </div>
+                            <div class="sponsor-img">
+                                <img src="static/img/home-1/sponsor/s11.png" alt="img">
+                            </div>
+                            <div class="sponsor-img bb-none">
+                                
+                            </div>
+                            <div class="sponsor-img">
+                                <img src="static/img/home-1/sponsor/s12.png" alt="img">
+                            </div>
+                            <div class="sponsor-img bb-none">
+                                
+                            </div>
+                            <div class="sponsor-img">
+                                <img src="static/img/home-1/sponsor/s13.png" alt="img">
+                            </div>
+                            <div class="sponsor-img bb-none">
+                                
+                            </div>
+                        </div>
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {% endcomment %}
+        {% comment %}
+        <!-- News Section Start -->
+        <section class="news-section fix section-padding pb-0">
+            <div class="container">
+                <div class="section-title-area">
+                    <div class="section-title hero_title tv_hero_title hero_title_1">
+                        <h2>Highlights That <span>Made History</span></h2>
+                    </div>
+                    <a href="news.html" class="theme-btn wow fadeInUp" data-wow-delay=".3s">
+                        Watch more on MUTV <i class="fa-solid fa-arrow-up-right"></i>
+                    </a>
+                </div>
+                <div class="row">
+                    <div class="col-lg-12 wow fadeInUp" data-wow-delay=".3s">
+                        <div class="news-thumb1">
+                            <img src="static/img/home-1/news/news-01.jpg" alt="ing">
+                            <div class="video-box">
+                                <a href="https://www.youtube.com/watch?v=Cn4G2lZ_g2I" class="video-btn video-popup">
+                                    <i class="fa-solid fa-circle-play"></i>
+                                </a>
+                                16:09
+                            </div>
+                            <div class="news-content">
+                                <span>Match Highlights</span>
+                                <ul>
+                                    <li>
+                                        February 28, 2018
+                                    </li>
+                                    <li>
+                                        /
+                                    </li>
+                                    <li>
+                                        <i class="fa-solid fa-clock"></i>
+                                        14h
+                                    </li>
+                                </ul>
+                                <h3>
+                                    <a href="news-details.html">Strategies for Environmentally Friendly Logistics <br> Friendly Logistics</a>
+                                </h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-4 col-lg-6 col-md-6 wow fadeInUp" data-wow-delay=".3s">
+                        <div class="news-box-items">
+                            <div class="thumb">
+                                <img src="static/img/home-1/news/news-02.jpg" alt="img">
+                                <div class="video-box">
+                                <a href="https://www.youtube.com/watch?v=Cn4G2lZ_g2I" class="video-btn video-popup">
+                                    <i class="fa-solid fa-circle-play"></i>
+                                </a>
+                                16:09
+                            </div>
+                            </div>
+                            <div class="content">
+                                <span>VIDEO </span>
+                                <ul>
+                                    <li>
+                                        February 28, 2018
+                                    </li>
+                                    <li>
+                                        /
+                                    </li>
+                                    <li>
+                                        <i class="fa-solid fa-clock"></i>
+                                        14h
+                                    </li>
+                                </ul>
+                                <h3>
+                                    <a href="news-details.html">Strategies for Environmentally Friendly Logistics Friendly </a>
+                                </h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-4 col-lg-6 col-md-6 wow fadeInUp" data-wow-delay=".5s">
+                        <div class="news-box-items">
+                            <div class="thumb">
+                                <img src="static/img/home-1/news/news-03.jpg" alt="img">
+                                <div class="video-box">
+                                    <a href="https://www.youtube.com/watch?v=Cn4G2lZ_g2I" class="video-btn video-popup">
+                                        <i class="fa-solid fa-circle-play"></i>
+                                    </a>
+                                    16:09
+                                </div>
+                            </div>
+                            <div class="content">
+                                <span>Features </span>
+                                <ul>
+                                    <li>
+                                        February 28, 2018
+                                    </li>
+                                    <li>
+                                        /
+                                    </li>
+                                    <li>
+                                        <i class="fa-solid fa-clock"></i>
+                                        14h
+                                    </li>
+                                </ul>
+                                <h3>
+                                    <a href="news-details.html">Player of the Match Performance Highlights</a>
+                                </h3>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-4 col-lg-6 col-md-6 wow fadeInUp" data-wow-delay=".7s">
+                        <div class="news-box-items">
+                            <div class="thumb">
+                                <img src="static/img/home-1/news/news-04.jpg" alt="img">
+                                <div class="video-box">
+                                    <a href="https://www.youtube.com/watch?v=Cn4G2lZ_g2I" class="video-btn video-popup">
+                                        <i class="fa-solid fa-circle-play"></i>
+                                    </a>
+                                    16:09
+                                </div>
+                            </div>
+                            <div class="content">
+                                <span>VIDEO </span>
+                                <ul>
+                                    <li>
+                                        February 28, 2018
+                                    </li>
+                                    <li>
+                                        /
+                                    </li>
+                                    <li>
+                                        <i class="fa-solid fa-clock"></i>
+                                        14h
+                                    </li>
+                                </ul>
+                                <h3>
+                                    <a href="news-details.html">Tactical Brilliance Coach's Game Plan in Action</a>
+                                </h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {% endcomment %}
+        {% comment %}
+        <!-- Cta Section Start -->
+        <section class="cta-section section-padding">
+            <div class="container">
+                <div class="cta-banner-wrapper bg-cover wow fadeInUp" data-wow-delay=".3s" style="background-image: url('static/img/home-1/cta-match.jpg');">
+                    <div class="cta-left">
+                        <div class="match-thumb">
+                            <img src="static/img/home-1/match.jpg" alt="img">
+                        </div>
+                        <h2>CHELSEA <span>vs</span> ASTON VILLA</h2>
+                    </div>
+                   <img src="static/img/home-1/cta-right.jpg" alt="img" class="right-image">
+                   <button type="submit" class="theme-btn">
+                       Subscribe now <i class="fa-solid fa-arrow-up-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+        {% endcomment %}
+        <section class="section-padding" id="sportsphere-live">
+            <div class="container">
+                <div class="row g-4">
+                    <div class="col-12 d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div><h2>Sportsphere Hub</h2><p>{{ site_team_count }} teams on the platform</p></div>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a class="theme-btn" href="{% url 'teams' %}">Explore Teams</a>
+                            <a class="theme-btn" href="{% url 'tournament_list' %}">Tournaments</a>
+                            <a class="theme-btn" href="{% url 'match_list' %}">All Matches</a>
+                        </div>
+                    </div>
+                    <div class="col-lg-7">
+                        <div class="profile-card p-4 h-100">
+                            <h3>Upcoming and Live Matches</h3>
+                            {% for match in featured_matches %}
+                                <div class="py-3 border-bottom">
+                                    <span class="badge bg-secondary">{{ match.get_status_display }}</span>
+                                    <strong class="ms-2">{% if match.home_team %}{{ match.home_team.name }}{% else %}To be determined{% endif %} {{ match.home_score }} - {{ match.away_score }} {% if match.away_team %}{{ match.away_team.name }}{% else %}To be determined{% endif %}</strong>
+                                    <div><small>{{ match.tournament.name }} · {{ match.scheduled_at|date:"M d, Y H:i" }}</small></div>
+                                    {% if match.home_team and match.away_team %}<a href="{% url 'match_detail' match.id %}">Match details</a>{% else %}<span>Teams TBD</span>{% endif %}
+                                </div>
+                            {% empty %}
+                                <p>No fixtures have been scheduled yet.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="profile-card p-4 h-100">
+                            <h3>Open Tournaments</h3>
+                            {% for tournament in featured_tournaments %}
+                                <div class="py-3 border-bottom">
+                                    <strong>{{ tournament.name }}</strong>
+                                    <div><small>{{ tournament.get_sport_display }} · {{ tournament.get_status_display }}</small></div>
+                                    <a href="{% url 'tournament_detail' tournament.id %}">Tournament details</a>
+                                </div>
+                            {% empty %}
+                                <p>No active tournaments right now.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% if featured_news %}
+                        <div class="col-12">
+                            <div class="profile-card p-4">
+                                <h3>Sports News</h3>
+                                <div class="row g-3">
+                                    {% for article in featured_news %}
+                                        <article class="col-md-4">
+                                            {% if article.image_url %}
+                                                <img src="{{ article.image_url }}" alt="{{ article.title }}" loading="lazy" referrerpolicy="no-referrer" style="width:100%;height:180px;object-fit:cover;border-radius:10px;margin-bottom:12px;">
+                                            {% endif %}
+                                            <h4><a href="{{ article.url }}" target="_blank" rel="noopener noreferrer">{{ article.title }}</a></h4>
+                                            <p>{{ article.summary|truncatewords:30 }}</p>
+                                            <a href="{{ article.video_url }}" target="_blank" rel="noopener noreferrer" class="news-video">
+                                                <i class="fa-solid fa-circle-play"></i> Watch highlights
+                                            </a>
+                                        </article>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
+{% endblock %}

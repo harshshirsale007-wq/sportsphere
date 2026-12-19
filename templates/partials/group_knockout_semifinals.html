@@ -1,0 +1,191 @@
+{% for config in semifinal_selection_configs %}
+<section class="group-knockout-selection competition-card mb-4" aria-labelledby="group-knockout-title-{{ config.sport }}">
+    <header class="group-knockout-header">
+        <div>
+            <span class="competition-kicker">{{ config.sport_display }} · Knockout stage</span>
+            <h2 id="group-knockout-title-{{ config.sport }}">Semifinals and final</h2>
+            <p>Recommended semifinal matchups use the current group standings. The top two teams in each group qualify.</p>
+        </div>
+        <span class="group-knockout-count">{{ config.pairings|length }} semifinals</span>
+    </header>
+
+    {% if not config.group_stage_complete %}
+    <p class="group-knockout-notice">Standings are still provisional. Review these teams after all group results are official.</p>
+    {% endif %}
+    {% if config.pairings_stale %}
+    <p class="group-knockout-notice group-knockout-notice-warning">Standings changed. Review the semifinal teams before play begins.</p>
+    {% endif %}
+
+    {% if can_decide_group_pairings %}
+    <form method="post" class="group-knockout-pairings-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="confirm_group_semifinals">
+        <input type="hidden" name="sport" value="{{ config.sport }}">
+        <div class="group-knockout-pairings-heading">
+            <div>
+                <h3>Semifinal pairings</h3>
+                <p>Recommended choices are preselected. Choose all four teams once, then save them together.</p>
+            </div>
+            {% if config.pairings_confirmed %}<span class="group-knockout-saved">Pairings saved</span>{% endif %}
+        </div>
+        <div class="group-knockout-pairings-grid">
+            {% for pairing in config.pairings %}
+            <fieldset class="group-knockout-pairing">
+                <legend>{{ config.first_round_name }} {{ forloop.counter }}</legend>
+                <div class="group-knockout-team-grid">
+                    <div class="group-knockout-field">
+                        <label for="pairing-{{ config.sport }}-{{ forloop.counter0 }}-home">Home team</label>
+                        <select id="pairing-{{ config.sport }}-{{ forloop.counter0 }}-home" name="pairing_{{ forloop.counter0 }}_home_team_id" required {% if not config.can_decide %}disabled{% endif %}>
+                            {% for qualifier in config.qualifiers %}
+                            <option value="{{ qualifier.team.id }}" {% if pairing.selected_home_id == qualifier.team.id %}selected{% endif %}>{% if qualifier.team.id == pairing.suggested_home.id %}Recommended · {% endif %}{{ qualifier.group_name }} · #{{ qualifier.rank }} · {{ qualifier.team.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <span class="group-knockout-versus" aria-hidden="true">VS</span>
+                    <div class="group-knockout-field">
+                        <label for="pairing-{{ config.sport }}-{{ forloop.counter0 }}-away">Away team</label>
+                        <select id="pairing-{{ config.sport }}-{{ forloop.counter0 }}-away" name="pairing_{{ forloop.counter0 }}_away_team_id" required {% if not config.can_decide %}disabled{% endif %}>
+                            {% for qualifier in config.qualifiers %}
+                            <option value="{{ qualifier.team.id }}" {% if pairing.selected_away_id == qualifier.team.id %}selected{% endif %}>{% if qualifier.team.id == pairing.suggested_away.id %}Recommended · {% endif %}{{ qualifier.group_name }} · #{{ qualifier.rank }} · {{ qualifier.team.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </fieldset>
+            {% endfor %}
+        </div>
+        <button class="group-knockout-button" type="submit" {% if not config.can_decide %}disabled{% endif %}>Save semifinal pairings</button>
+    </form>
+    {% endif %}
+
+    {% if can_schedule_knockout_matches %}
+    {% if not config.can_decide %}
+    <p class="group-knockout-selection-note">Semifinal pairings are locked because a knockout match has started.</p>
+    {% endif %}
+    <div class="group-knockout-fixtures">
+        {% for pairing in config.pairings %}
+        <article class="group-knockout-fixture">
+            <div class="group-knockout-fixture-heading">
+                <div>
+                    <span class="group-knockout-round">{{ config.first_round_name }} {{ forloop.counter }}</span>
+                    <strong>Recommended matchup</strong>
+                </div>
+                <span class="group-knockout-recommended">{{ pairing.suggested_home.name }} <b>vs</b> {{ pairing.suggested_away.name }}</span>
+            </div>
+
+            <form method="post" class="group-knockout-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="schedule_knockout_fixture">
+                <input type="hidden" name="sport" value="{{ config.sport }}">
+                <input type="hidden" name="match_id" value="{{ pairing.match.id }}">
+                <div class="group-knockout-pairing-readout">
+                    {% if pairing.match.home_team and pairing.match.away_team %}
+                    <strong>{{ pairing.match.home_team.name }} <span>vs</span> {{ pairing.match.away_team.name }}</strong>
+                    {% else %}
+                    <span>Pairing not saved yet</span>
+                    {% endif %}
+                </div>
+
+                <div class="group-knockout-form-footer">
+                    <div class="group-knockout-field">
+                        <label for="knockout-schedule-{{ pairing.match.id }}">Date and time</label>
+                        <input id="knockout-schedule-{{ pairing.match.id }}" name="scheduled_at" type="datetime-local" value="{{ pairing.match.scheduled_at_local_input }}" min="{{ tournament.start_date|date:'Y-m-d' }}T00:00" max="{{ tournament.end_date|date:'Y-m-d' }}T23:59" required>
+                    </div>
+                    {% if is_organizer %}
+                    <div class="group-knockout-field">
+                        <label for="knockout-staff-{{ pairing.match.id }}">Scoring staff</label>
+                        <select id="knockout-staff-{{ pairing.match.id }}" name="staff_id">
+                            <option value="">Not assigned</option>
+                            {% for staff in scoring_staff %}
+                            <option value="{{ staff.id }}" {% if pairing.match.scorer_assignment.scorer_id == staff.id %}selected{% endif %}>{{ staff.full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+                    <button class="group-knockout-button" type="submit">{% if pairing.match.home_team and pairing.match.away_team %}Save semifinal{% else %}Schedule semifinal{% endif %}</button>
+                </div>
+            </form>
+        </article>
+        {% endfor %}
+
+        {% if config.final_match %}
+        <article class="group-knockout-fixture group-knockout-final">
+            <div class="group-knockout-fixture-heading">
+                <div>
+                    <span class="group-knockout-round">Final</span>
+                    <strong>Participants</strong>
+                </div>
+                <span class="group-knockout-recommended">
+                    {% if config.final_match.home_team %}{{ config.final_match.home_team.name }}{% else %}Winner of {{ config.final_home_source_label }}{% endif %}
+                    <b>vs</b>
+                    {% if config.final_match.away_team %}{{ config.final_match.away_team.name }}{% else %}winner of {{ config.final_away_source_label }}{% endif %}
+                </span>
+            </div>
+
+            <form method="post" class="group-knockout-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="schedule_knockout_fixture">
+                <input type="hidden" name="sport" value="{{ config.sport }}">
+                <input type="hidden" name="match_id" value="{{ config.final_match.id }}">
+                <div class="group-knockout-form-footer">
+                    <div class="group-knockout-field">
+                        <label for="knockout-schedule-{{ config.final_match.id }}">Date and time</label>
+                        <input id="knockout-schedule-{{ config.final_match.id }}" name="scheduled_at" type="datetime-local" value="{{ config.final_match.scheduled_at_local_input }}" min="{{ tournament.start_date|date:'Y-m-d' }}T00:00" max="{{ tournament.end_date|date:'Y-m-d' }}T23:59" required>
+                    </div>
+                    {% if is_organizer %}
+                    <div class="group-knockout-field">
+                        <label for="knockout-staff-{{ config.final_match.id }}">Scoring staff</label>
+                        <select id="knockout-staff-{{ config.final_match.id }}" name="staff_id">
+                            <option value="">Not assigned</option>
+                            {% for staff in scoring_staff %}
+                            <option value="{{ staff.id }}" {% if config.final_match.scorer_assignment.scorer_id == staff.id %}selected{% endif %}>{{ staff.full_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% endif %}
+                    <button class="group-knockout-button" type="submit">Schedule final</button>
+                </div>
+            </form>
+
+            {% if config.can_choose_final and can_schedule_knockout_matches %}
+            <form method="post" class="group-knockout-final-choice">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="choose_group_final">
+                <input type="hidden" name="sport" value="{{ config.sport }}">
+                <p>Both semifinal winners are confirmed. Choose which finalist plays at home.</p>
+                <div class="group-knockout-team-grid">
+                    <div class="group-knockout-field">
+                        <label for="final-home-{{ config.sport }}">Home finalist</label>
+                        <select id="final-home-{{ config.sport }}" name="home_team_id" required>
+                            <option value="">Choose finalist</option>
+                            {% for finalist in config.finalists %}
+                            <option value="{{ finalist.id }}" {% if config.final_home_id == finalist.id %}selected{% endif %}>{{ finalist.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <span class="group-knockout-versus" aria-hidden="true">VS</span>
+                    <div class="group-knockout-field">
+                        <label for="final-away-{{ config.sport }}">Away finalist</label>
+                        <select id="final-away-{{ config.sport }}" name="away_team_id" required>
+                            <option value="">Choose finalist</option>
+                            {% for finalist in config.finalists %}
+                            <option value="{{ finalist.id }}" {% if config.final_away_id == finalist.id %}selected{% endif %}>{{ finalist.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <button class="group-knockout-button group-knockout-button-secondary" type="submit">Save final order</button>
+            </form>
+            {% elif config.final_match.status == "scheduled" %}
+            <p class="group-knockout-final-note">The final teams will be the semifinal winners. Their names appear here after both results are official.</p>
+            {% endif %}
+        </article>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if not can_schedule_knockout_matches %}
+    <p class="group-knockout-selection-note">Only this tournament's organizer or assigned scoring staff can manage knockout fixtures.</p>
+    {% endif %}
+</section>
+{% endfor %}

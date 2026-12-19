@@ -1,0 +1,32 @@
+{% extends "organizer/base.html" %}
+{% block title %}Edit {{ tournament.name }}{% endblock %}
+{% block content %}
+<div class="organizer-dashboard">
+    <header class="organizer-hero"><div class="organizer-hero-copy"><span class="organizer-eyebrow">Tournament settings</span><h1>Edit tournament</h1><p>Update event details and registration availability.</p></div></header>
+    {% if messages %}{% for message in messages %}<div class="organizer-alert organizer-alert-{{ message.tags }}" role="status" data-site-flash>{{ message }}</div>{% endfor %}{% endif %}
+    <section class="organizer-detail-card">
+        <form method="post" class="organizer-form" data-tournament-form data-sport-mode="{{ profile.organizer_tournament_type }}">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="organizer-alert organizer-alert-error">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="row">
+                <div class="col-md-6 form-group"><label for="{{ form.name.id_for_label }}">Tournament name</label>{{ form.name }}{{ form.name.errors }}</div>
+                <div class="col-md-6 form-group"><label>Sports</label>{% for choice in form.sports %}<label class="sport-choice">{{ choice.tag }}<span>{{ choice.choice_label }}</span></label>{% endfor %}{{ form.sports.errors }}</div>
+                <div class="col-12 form-group"><label for="{{ form.description.id_for_label }}">Description</label>{{ form.description }}{{ form.description.errors }}</div>
+                <div class="col-md-4 form-group"><label for="{{ form.start_date.id_for_label }}">Start date</label>{{ form.start_date }}{{ form.start_date.errors }}</div>
+                <div class="col-md-4 form-group"><label for="{{ form.end_date.id_for_label }}">End date</label>{{ form.end_date }}{{ form.end_date.errors }}</div>
+                <div class="col-md-4 form-group"><label for="{{ form.registration_deadline.id_for_label }}">Registration deadline</label>{{ form.registration_deadline }}{{ form.registration_deadline.errors }}</div>
+                <div class="col-md-4 form-group"><label for="{{ form.registration_status.id_for_label }}">Registration status</label>{{ form.registration_status }}{{ form.registration_status.errors }}</div>
+                <div class="col-md-4 form-group"><label for="{{ form.venue_name.id_for_label }}">Venue name</label>{{ form.venue_name }}{{ form.venue_name.errors }}</div>
+                <div class="col-md-4 form-group"><label for="{{ form.venue_location.id_for_label }}">Venue location</label>{{ form.venue_location }}{{ form.venue_location.errors }}</div>
+                <div class="col-md-3 form-group"><label for="{{ form.format.id_for_label }}">Format</label>{{ form.format }}{{ form.format.errors }}</div>
+                <div class="col-md-3 form-group"><label for="{{ form.registration_fee.id_for_label }}">Registration fee</label>{{ form.registration_fee }}{{ form.registration_fee.errors }}</div>
+                <div class="col-12 form-group"><label for="{{ form.rules.id_for_label }}">Rules</label>{{ form.rules }}{{ form.rules.errors }}</div>
+                {% include "organizer/_sport_settings_fields.html" %}
+            </div>
+            <button class="organizer-form-submit" type="submit">Save tournament</button>
+            <a class="organizer-detail-button organizer-detail-button-secondary" href="{% url 'tournament_detail' tournament.id %}">Cancel</a>
+        </form>
+    </section>
+</div>
+<script src="/static/js/organizer-tournament-form.js" defer></script>
+{% endblock %}
